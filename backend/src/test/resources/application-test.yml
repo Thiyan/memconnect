@@ -1,0 +1,14 @@
+# Used by tests: in-memory H2 instead of PostgreSQL.
+# Flyway is off because V1 uses pgvector, which H2 doesn't support;
+# Hibernate creates the tables from the entities instead.
+spring:
+  datasource:
+    url: jdbc:h2:mem:memconnect;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  flyway:
+    enabled: false
