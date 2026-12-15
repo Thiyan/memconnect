@@ -20,6 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Lowercase owner for image names
+        run: echo "OWNER=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_ENV"
+
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -31,7 +34,7 @@ jobs:
         with:
           context: backend
           push: true
-          tags: ghcr.io/${{ github.repository_owner }}/memconnect-backend:latest
+          tags: ghcr.io/${{ env.OWNER }}/memconnect-backend:latest
 
       - name: Frontend image
         uses: docker/build-push-action@v6
@@ -39,7 +42,7 @@ jobs:
           context: frontend
           push: true
           build-args: VITE_API_URL=${{ vars.API_URL }}
-          tags: ghcr.io/${{ github.repository_owner }}/memconnect-frontend:latest
+          tags: ghcr.io/${{ env.OWNER }}/memconnect-frontend:latest
 
       - name: Trigger hosting deploy hook
         env:
