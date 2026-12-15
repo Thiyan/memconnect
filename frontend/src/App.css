@@ -1,0 +1,47 @@
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.header h1 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 2.25rem;
+}
+
+.header p {
+  margin: 0.25rem 0 2rem;
+  color: var(--muted);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.tile h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+.tile p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.status {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

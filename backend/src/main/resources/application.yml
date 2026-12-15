@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: memconnect-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/memconnect}
+    username: ${DB_USER:memconnect}
+    password: ${DB_PASSWORD:memconnect}
+  jpa:
+    hibernate:
+      ddl-auto: validate   # the schema is owned by Flyway migrations
+    open-in-view: false
+  flyway:
+    enabled: true
+
+server:
+  port: ${PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+memconnect:
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}

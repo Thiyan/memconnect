@@ -1,0 +1,48 @@
+name: Deploy
+
+# Builds the Docker images and pushes them to GitHub Container Registry.
+# The hosting service (Azure Container Apps, Render, …) pulls the images from there.
+# Optional: set the repository secret RENDER_DEPLOY_HOOK_BACKEND (or an Azure step)
+# to trigger the deployment automatically.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/memconnect-backend:latest
+
+      - name: Frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          push: true
+          build-args: VITE_API_URL=${{ vars.API_URL }}
+          tags: ghcr.io/${{ github.repository_owner }}/memconnect-frontend:latest
+
+      - name: Trigger hosting deploy hook
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND }}
+        run: |
+          if [ -n "$HOOK" ]; then curl -fsS -X POST "$HOOK"; else echo "No deploy hook set, skipping"; fi

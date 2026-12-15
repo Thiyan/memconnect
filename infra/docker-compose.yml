@@ -1,0 +1,44 @@
+# Local development stack: PostgreSQL with pgvector, backend and frontend.
+# Start everything:      docker compose -f infra/docker-compose.yml up --build
+# Database only:         docker compose -f infra/docker-compose.yml up db
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: memconnect
+      POSTGRES_USER: memconnect
+      POSTGRES_PASSWORD: memconnect
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U memconnect"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ../backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/memconnect
+      DB_USER: memconnect
+      DB_PASSWORD: memconnect
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ../frontend
+      args:
+        VITE_API_URL: http://localhost:8080
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:

@@ -1,0 +1,8 @@
+# Reviewers are requested automatically for these paths.
+# Add each team member's GitHub username, e.g. @michael-username.
+*            @Thiyan
+/backend/    @Thiyan
+/infra/      @Thiyan
+/.github/    @Thiyan
+/frontend/   @Thiyan
+/docs/       @Thiyan

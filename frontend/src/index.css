@@ -1,0 +1,32 @@
+:root {
+  --text: #1f2933;
+  --muted: #52606d;
+  --bg: #ffffff;
+  --surface: #f5f7fa;
+  --border: #cbd2d9;
+  --accent: #1f5f59;
+  --accent-contrast: #ffffff;
+
+  /* Large, readable defaults for older users (WCAG 2.2 AA) */
+  font: 18px/1.6 system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a,
+button {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #f0b429;
+  outline-offset: 2px;
+}
