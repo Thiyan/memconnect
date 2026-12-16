@@ -8,16 +8,18 @@ function AuthCard({
   title,
   subtitle,
   wide = false,
+  showNavigation = false,
   children,
 }: {
   title: string;
   subtitle: string;
   wide?: boolean;
+  showNavigation?: boolean;
   children: ReactNode;
 }) {
   return (
     <>
-      <Header auth />
+      <Header auth={!showNavigation} />
       <main className="px-5 py-10">
         <section
           className={`card rounded-[28px] mx-auto pt-14 pb-8 px-6 ${wide ? "max-w-[840px] sm:px-20" : "max-w-[630px] sm:px-[114px] sm:pt-24"}`}
@@ -33,6 +35,7 @@ function AuthCard({
 export function Login() {
   return (
     <AuthCard
+      showNavigation
       title="Welcome back"
       subtitle="Sign in to your MemConnect account"
     >
