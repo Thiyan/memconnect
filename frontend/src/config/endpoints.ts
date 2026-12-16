@@ -23,6 +23,19 @@ export const endpoints = {
   events: "/api/v1/events",
   event: (id: number) => `/api/v1/events/${id}`,
   eventVolunteers: (id: number) => `/api/v1/events/${id}/volunteers`,
+  membuddy: {
+    quickMessages: "/api/v1/membuddy/quick-messages",
+    messages: "/api/v1/membuddy/messages",
+    mine: "/api/v1/membuddy/messages/mine",
+    message: (id: number) => `/api/v1/membuddy/messages/${id}`,
+    requests: "/api/v1/membuddy/requests",
+  },
+  notifications: {
+    list: "/api/v1/notifications",
+    unreadCount: "/api/v1/notifications/unread-count",
+    read: (id: number) => `/api/v1/notifications/${id}/read`,
+    readAll: "/api/v1/notifications/read-all",
+  },
   forum: {
     categories: "/api/v1/forum/categories",
     posts: "/api/v1/forum/posts",

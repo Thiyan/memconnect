@@ -22,6 +22,7 @@ import { getEmergencyContacts } from "../services/content";
 import { createEvent } from "../services/volunteer";
 import { useAuth } from "../auth/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { LiveMembuddy } from "./Membuddy";
 
 export function CreateEvent() {
   const live = config.mode === "api";
@@ -237,6 +238,9 @@ interface Message {
   done: boolean;
 }
 export function Membuddy() {
+  return config.mode === "api" ? <LiveMembuddy /> : <DemoMembuddy />;
+}
+function DemoMembuddy() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,

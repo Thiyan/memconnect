@@ -7,6 +7,8 @@ import { Login, Register, ForgotPassword, ResetPassword } from "./pages/Auth";
 import { CreateEvent, Emergency, Membuddy } from "./pages/CompactPages";
 import { Fundraising, RequestFund } from "./pages/Fundraising";
 import Dashboard from "./pages/Dashboard";
+import { MembuddyRequests, Notifications } from "./pages/Membuddy";
+import { config } from "./config/env";
 import { Footer } from "./layouts/Layouts";
 import { MemberLayout } from "./layouts/MemberLayout";
 
@@ -31,6 +33,11 @@ export default function App() {
           <Route path="/events/create" element={<CreateEvent />} />
           <Route path="/emergency" element={<Emergency />} />
           <Route path="/membuddy" element={<Membuddy />} />
+          <Route
+            path="/membuddy/requests"
+            element={config.mode === "api" ? <MembuddyRequests /> : <Membuddy />}
+          />
+          <Route path="/notifications" element={<Notifications />} />
           <Route path="/fundraising" element={<Fundraising />} />
           <Route path="/fundraising/request" element={<RequestFund />} />
           <Route
