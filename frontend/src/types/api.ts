@@ -281,3 +281,25 @@ export interface AppNotification {
   readAt: string | null;
   createdAt: string;
 }
+
+// ---------- Fundraising Hub ----------
+
+export type CampaignStatus = "PENDING" | "APPROVED" | "REJECTED";
+
+export interface Campaign {
+  id: number;
+  title: string;
+  description: string;
+  category: Category | null;
+  goalAmount: number;
+  raisedAmount: number;
+  progressPercent: number;
+  linkUrl: string | null;
+  status: CampaignStatus;
+  requesterName: string;
+  /** Only for the requester and admins. */
+  email: string | null;
+  createdAt: string;
+  reviewedAt: string | null;
+  canEdit: boolean;
+}

@@ -5,7 +5,7 @@ import { Knowledge, Resources } from "./pages/Directories";
 import Forum from "./pages/Forum";
 import { Login, Register, ForgotPassword, ResetPassword } from "./pages/Auth";
 import { CreateEvent, Emergency, Membuddy } from "./pages/CompactPages";
-import { Fundraising, RequestFund } from "./pages/Fundraising";
+import { Fundraising, FundraisingApprovals, RequestFund } from "./pages/Fundraising";
 import Dashboard from "./pages/Dashboard";
 import { MembuddyRequests, Notifications } from "./pages/Membuddy";
 import { config } from "./config/env";
@@ -40,6 +40,7 @@ export default function App() {
           <Route path="/notifications" element={<Notifications />} />
           <Route path="/fundraising" element={<Fundraising />} />
           <Route path="/fundraising/request" element={<RequestFund />} />
+          <Route path="/fundraising/approvals" element={<FundraisingApprovals />} />
           <Route
             path="*"
             element={

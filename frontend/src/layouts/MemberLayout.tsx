@@ -20,7 +20,7 @@ const sidebar = [
   ["Volunteer Dashboard", "/dashboard"],
   ["Create Events", "/events/create"],
   ["Fundraising Hub", "/fundraising"],
-  ["Fundraising Approvals", ""],
+  ["Fundraising Approvals", live ? "/fundraising/approvals" : ""],
   // api mode: helpers answer messages on /membuddy/requests; notifications have their own page
   ["MemBuddy Request", live ? "/membuddy/requests" : "/membuddy"],
   ["MemBuddy Notification", live ? "/notifications" : ""],
