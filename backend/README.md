@@ -154,6 +154,47 @@ Emergency numbers live in the Resource Directory (category Emergency, `emergency
 
 Other users' notifications return 404. Modules create notifications with `NotificationService.notify(...)`.
 
+## Events and volunteering
+
+**Events** (`/api/v1/events`, logged in)
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET /api/v1/events?scope=upcoming\|mine\|accepted&q=` | token | Events, soonest first, with `volunteersNeeded`, `volunteersAccepted`, `spotsLeft`, `acceptedByMe`, `canEdit` |
+| `GET /api/v1/events/{id}` | token | One event |
+| `POST /api/v1/events` | token | Create Event (`title`, `details`, `startsAt` ISO date-time, `location`, `contactInfo` email or phone, `attachmentUrl`, `volunteersNeeded`) |
+| `PUT /api/v1/events/{id}` | organizer/admin | Edit an upcoming event |
+| `POST /api/v1/events/{id}/cancel` | organizer/admin | Cancel; accepted volunteers are notified |
+| `POST /api/v1/events/{id}/volunteers` | volunteer | Accept the event (409 when full or already accepted) |
+| `DELETE /api/v1/events/{id}/volunteers/me` | volunteer | Withdraw |
+| `GET /api/v1/events/{id}/volunteers` | organizer/admin | Who accepted |
+
+**Support requests and tasks**
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `POST /api/v1/support-requests` | token | Ask for help (`title`, `description`, optional `neededAt`, `location`) |
+| `GET /api/v1/support-requests` | volunteer/admin | "Shared Support Requests": open requests, soonest first |
+| `GET /api/v1/support-requests/mine` | token | Requests I created |
+| `GET /api/v1/support-requests/{id}` | requester, assigned volunteer, volunteers while open, admin | One request |
+| `PUT /api/v1/support-requests/{id}` / `POST .../cancel` | requester/admin | Edit (while open) / cancel |
+| `POST /api/v1/support-requests/{id}/accept` | volunteer | Take the request; it becomes your task |
+| `POST /api/v1/support-requests/{id}/release` | assigned volunteer | Hand it back (open again) |
+| `POST /api/v1/support-requests/{id}/complete` | volunteer, requester or admin | Mark as done |
+
+**Volunteer dashboard and hours** (`/api/v1/volunteer`)
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET /api/v1/volunteer/dashboard` | volunteer | Stat cards: verified and pending hours, active tasks, upcoming events, open requests, badges |
+| `GET /api/v1/volunteer/tasks` | volunteer | "Local Volunteer Tasks" with `taskStatus` PENDING / UPCOMING / COMPLETED |
+| `POST /api/v1/volunteer/hours` | volunteer | Log hours for a past accepted event (`eventId`) or a completed task (`supportRequestId`) |
+| `GET /api/v1/volunteer/hours` | volunteer | My logged hours |
+| `GET /api/v1/volunteer/hours/pending-verification` | organizer, requester, admin | Hours waiting for my verification |
+| `POST /api/v1/volunteer/hours/{id}/verify` / `reject` | organizer, requester, admin | Decide; the volunteer is notified. Verifying event hours marks the volunteer as attended |
+
+Only verified hours count as "Verified Hours". `badgesEarned` on the dashboard is 0 until the Gamification module is added.
+
 ## Community Forum
 
 | Endpoint | Auth | Purpose |
