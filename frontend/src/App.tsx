@@ -8,6 +8,7 @@ import { CreateEvent, Emergency, Membuddy } from "./pages/CompactPages";
 import { Fundraising, RequestFund } from "./pages/Fundraising";
 import Dashboard from "./pages/Dashboard";
 import { Footer } from "./layouts/Layouts";
+import { MemberLayout } from "./layouts/MemberLayout";
 
 export default function App() {
   const { pathname } = useLocation();
@@ -16,7 +17,7 @@ export default function App() {
   }, [pathname]);
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="flex-1">
+      <MemberLayout>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/knowledge" element={<Knowledge />} />
@@ -43,7 +44,7 @@ export default function App() {
             }
           />
         </Routes>
-      </div>
+      </MemberLayout>
       <Footer />
     </div>
   );
