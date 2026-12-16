@@ -161,3 +161,71 @@ export interface PostSummary {
 export interface PostDetail extends Omit<PostSummary, "replyCount"> {
   comments: ForumComment[];
 }
+
+// ---------- Volunteering: dashboard, support requests, tasks, events, hours ----------
+
+export interface UserSummary {
+  id: number;
+  name: string;
+  initial: string;
+}
+
+export interface VolunteerDashboard {
+  verifiedHours: number;
+  pendingHours: number;
+  activeTasks: number;
+  upcomingEvents: number;
+  acceptedUpcomingEvents: number;
+  openSupportRequests: number;
+  badgesEarned: number;
+}
+
+export type SupportRequestStatus = "OPEN" | "ASSIGNED" | "COMPLETED" | "CANCELLED";
+export type TaskStatus = "PENDING" | "UPCOMING" | "COMPLETED";
+
+export interface SupportRequest {
+  id: number;
+  title: string;
+  description: string | null;
+  neededAt: string | null;
+  location: string | null;
+  status: SupportRequestStatus;
+  taskStatus: TaskStatus | null;
+  requester: UserSummary;
+  volunteer: UserSummary | null;
+  createdAt: string;
+  canEdit: boolean;
+  canAccept: boolean;
+  canComplete: boolean;
+}
+
+export type EventStatus = "UPCOMING" | "COMPLETED" | "CANCELLED";
+
+export interface EventItem {
+  id: number;
+  title: string;
+  details: string;
+  startsAt: string;
+  location: string;
+  contactInfo: string;
+  attachmentUrl: string | null;
+  volunteersNeeded: number;
+  volunteersAccepted: number;
+  spotsLeft: number | null;
+  status: EventStatus;
+  createdBy: UserSummary;
+  acceptedByMe: boolean;
+  canEdit: boolean;
+}
+
+export interface VolunteerHours {
+  id: number;
+  volunteer: UserSummary;
+  sourceType: "EVENT" | "SUPPORT_REQUEST";
+  sourceId: number;
+  sourceTitle: string;
+  hours: number;
+  status: "PENDING" | "VERIFIED" | "REJECTED";
+  verifiedAt: string | null;
+  createdAt: string;
+}
