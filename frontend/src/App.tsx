@@ -1,49 +1,44 @@
-import { useEffect, useState } from 'react'
-import './App.css'
+import { useEffect } from "react";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
+import Home from "./pages/Home";
+import { Knowledge, Resources } from "./pages/Directories";
+import Forum from "./pages/Forum";
+import { Login, Register, ForgotPassword } from "./pages/Auth";
+import { CreateEvent, Emergency, Membuddy } from "./pages/CompactPages";
+import { Fundraising, RequestFund } from "./pages/Fundraising";
+import Dashboard from "./pages/Dashboard";
 
-type Health = { status: string; service: string }
-
-const modules = [
-  { title: 'Knowledge Base', text: 'Trusted care guides for everyday situations.' },
-  { title: 'Community', text: 'Ask questions and share experiences with other caregivers.' },
-  { title: 'Find Help', text: 'Doctors, care centres and emergency contacts near you.' },
-]
-
-function App() {
-  const [health, setHealth] = useState<Health | null>(null)
-  const [error, setError] = useState(false)
-
+export default function App() {
+  const { pathname } = useLocation();
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_URL ?? ''}/api/v1/health`)
-      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-      .then(setHealth)
-      .catch(() => setError(true))
-  }, [])
-
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
-    <div className="app">
-      <header className="header">
-        <h1>MemConnect</h1>
-        <p>Support and community for people affected by dementia</p>
-      </header>
-
-      <main>
-        <ul className="tiles">
-          {modules.map((m) => (
-            <li key={m.title} className="tile">
-              <h2>{m.title}</h2>
-              <p>{m.text}</p>
-            </li>
-          ))}
-        </ul>
-
-        <p className="status" role="status">
-          Backend:{' '}
-          {health ? `${health.status} (${health.service})` : error ? 'not reachable' : 'checking…'}
-        </p>
-      </main>
-    </div>
-  )
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/knowledge" element={<Knowledge />} />
+      <Route path="/resources" element={<Resources />} />
+      <Route path="/forum" element={<Forum />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/events/create" element={<CreateEvent />} />
+      <Route path="/emergency" element={<Emergency />} />
+      <Route path="/membuddy" element={<Membuddy />} />
+      <Route path="/fundraising" element={<Fundraising />} />
+      <Route path="/fundraising/request" element={<RequestFund />} />
+      <Route
+        path="*"
+        element={
+          <main className="p-12">
+            <h1 className="text-3xl">Page not found</h1>
+            <Link className="small-link" to="/">
+              Back to home
+            </Link>
+          </main>
+        }
+      />
+    </Routes>
+  );
 }
-
-export default App

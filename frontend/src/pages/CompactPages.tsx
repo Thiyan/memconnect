@@ -1,0 +1,297 @@
+import { useState, type FormEvent } from "react";
+import {
+  Calendar,
+  Phone,
+  Cross,
+  ShieldCheck,
+  Heart,
+  MessageSquare,
+  Send,
+  Clock,
+  Pencil,
+  Trash2,
+  Check,
+} from "lucide-react";
+import { CompactLayout } from "../layouts/Layouts";
+import { DemoNotice, Field, IconTile, TextArea } from "../components/ui";
+
+export function CreateEvent() {
+  const [notice, setNotice] = useState(false);
+  return (
+    <CompactLayout
+      title="Create Event"
+      subtitle="Bring your community together"
+      description="Share an upcoming event with MemConnect members."
+      icon={Calendar}
+    >
+      <form
+        className="card p-6 space-y-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setNotice(true);
+        }}
+      >
+        <p className="text-right text-xs text-muted">
+          * All fields are required
+        </p>
+        <Field
+          label="Event title"
+          name="title"
+          placeholder="Enter your event title"
+          className="field-soft"
+          required
+        />
+        <TextArea
+          label="Event details"
+          name="details"
+          placeholder="Describe your event, activities and who can join..."
+          className="field-soft min-h-28"
+          required
+        />
+        <div className="grid gap-3 sm:grid-cols-[1fr_.8fr_1.2fr]">
+          <Field
+            label="Date"
+            type="date"
+            name="date"
+            className="field-soft"
+            required
+          />
+          <Field
+            label="Time"
+            type="time"
+            name="time"
+            className="field-soft"
+            required
+          />
+          <Field
+            label="Location"
+            name="location"
+            placeholder="Enter location"
+            className="field-soft"
+            required
+          />
+        </div>
+        <div className="border-t border-line mt-8 pt-4 flex justify-end">
+          <button className="btn">
+            <Send size={17} /> Post
+          </button>
+        </div>
+        {notice && (
+          <DemoNotice>
+            Event validated in preview. It has not been published or sent.
+          </DemoNotice>
+        )}
+      </form>
+    </CompactLayout>
+  );
+}
+const contacts = [
+  {
+    number: "144",
+    title: "Medical emergency / ambulance",
+    description: "Urgent medical assistance and ambulance.",
+    icon: Cross,
+    urgent: true,
+  },
+  {
+    number: "133",
+    title: "Police",
+    description: "Immediate danger or a missing person.",
+    icon: ShieldCheck,
+    urgent: true,
+  },
+  {
+    number: "142",
+    title: "Crisis & emotional support",
+    description: "Confidential support, including for caregivers.",
+    icon: Heart,
+    urgent: false,
+  },
+];
+export function Emergency() {
+  return (
+    <CompactLayout
+      title="Emergency Contacts"
+      subtitle="Get the right help when you need it"
+      description="Austria · National emergency and support numbers"
+      icon={Phone}
+      light
+    >
+      <div className="space-y-4">
+        {contacts.map((c) => (
+          <article
+            className="card flex flex-wrap sm:flex-nowrap items-center gap-5 p-6"
+            key={c.number}
+          >
+            <IconTile icon={c.icon} tone={c.urgent ? "red" : "teal"} large />
+            <div className="flex-1">
+              <h2
+                className={`text-[32px] leading-none ${c.urgent ? "text-danger" : "text-primary"}`}
+              >
+                {c.number}
+              </h2>
+              <h3 className="mt-1 text-lg">{c.title}</h3>
+              <p className="text-sm text-muted">{c.description}</p>
+            </div>
+            <a
+              className={`btn px-4 ${c.urgent ? "bg-danger hover:bg-danger/90" : "bg-navy"}`}
+              href={`tel:${c.number}`}
+            >
+              <Phone size={17} /> Call {c.number}
+            </a>
+          </article>
+        ))}
+      </div>
+    </CompactLayout>
+  );
+}
+interface Message {
+  id: number;
+  text: string;
+  time: string;
+  done: boolean;
+}
+export function Membuddy() {
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: 1,
+      text: "I’ve been feeling overwhelmed lately.",
+      time: "15 Dec · 10:30 PM",
+      done: false,
+    },
+  ]);
+  const [text, setText] = useState("");
+  const [editId, setEditId] = useState<number | null>(null);
+  const [notice, setNotice] = useState(false);
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    if (editId !== null) {
+      setMessages((ms) =>
+        ms.map((m) => (m.id === editId ? { ...m, text: text.trim() } : m)),
+      );
+      setEditId(null);
+    } else
+      setMessages((ms) => [
+        { id: Date.now(), text: text.trim(), time: "Just now", done: false },
+        ...ms,
+      ]);
+    setText("");
+    setNotice(true);
+  }
+  return (
+    <CompactLayout
+      title="Membuddy"
+      subtitle="Live chat support"
+      description="A space to share what's on your mind."
+      icon={MessageSquare}
+    >
+      <form className="card p-6" onSubmit={submit}>
+        <h2 className="text-xl">Share your problem with us</h2>
+        <p className="text-sm text-muted mt-1">
+          Tell us how you’re feeling, or choose a quick message.
+        </p>
+        <p className="text-xs text-muted mt-1">
+          Preview only — this chat is not monitored or connected.
+        </p>
+        <div className="flex gap-3 items-center mt-4">
+          <textarea
+            className="field field-soft flex-1 min-h-20"
+            aria-label="Message"
+            placeholder="Type your message here..."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            required
+          />
+          <button className="btn bg-navy">
+            <Send size={17} />
+            {editId ? "Save" : "Send"}
+          </button>
+        </div>
+        <p className="text-xs font-bold text-muted mt-4 mb-2">Quick messages</p>
+        <div className="flex flex-wrap gap-2">
+          {[
+            "I need help",
+            "I need to talk",
+            "I feel depressed",
+            "I feel overwhelmed",
+          ].map((v) => (
+            <button
+              type="button"
+              className="btn-outline bg-page flex-1 px-2 py-2"
+              onClick={() => setText(v)}
+              key={v}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+        {notice && (
+          <DemoNotice>
+            Saved in this preview only. This is not a monitored chat; no one has
+            received your message.
+          </DemoNotice>
+        )}
+      </form>
+      <div className="flex justify-between items-center mt-5 mb-2">
+        <h2 className="text-xl">Your messages</h2>
+        <p className="text-sm text-muted">
+          {messages.length} message{messages.length !== 1 ? "s" : ""}
+        </p>
+      </div>
+      <div className="space-y-3">
+        {messages.map((m) => (
+          <article className="card p-6" key={m.id}>
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex gap-2 items-center text-sm text-muted">
+                <Clock size={15} />
+                {m.time}
+              </span>
+              <button
+                className="btn-outline bg-page py-1.5"
+                onClick={() =>
+                  setMessages((ms) =>
+                    ms.map((v) =>
+                      v.id === m.id ? { ...v, done: !v.done } : v,
+                    ),
+                  )
+                }
+              >
+                <Check size={15} />
+                {m.done ? "Done" : "Mark done"}
+              </button>
+            </div>
+            <p
+              className={`rounded-lg bg-page p-4 mt-2 text-sm ${m.done ? "line-through" : ""}`}
+            >
+              {m.text}
+            </p>
+            <div className="flex gap-2 justify-end mt-3">
+              <button
+                className="btn-outline py-1.5"
+                onClick={() => {
+                  setEditId(m.id);
+                  setText(m.text);
+                }}
+              >
+                <Pencil size={14} /> Edit
+              </button>
+              <button
+                className="btn-outline text-danger py-1.5"
+                onClick={() => {
+                  setMessages((ms) => ms.filter((v) => v.id !== m.id));
+                  if (editId === m.id) {
+                    setEditId(null);
+                    setText("");
+                  }
+                }}
+              >
+                <Trash2 size={14} /> Delete
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </CompactLayout>
+  );
+}

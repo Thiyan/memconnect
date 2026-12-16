@@ -1,0 +1,181 @@
+import { Link, NavLink } from "react-router-dom";
+import { ChevronDown, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { IconTile } from "../components/ui";
+
+export const navLinks = [
+  ["Knowledge Base", "/knowledge"],
+  ["Resource Directory", "/resources"],
+  ["Community Forum", "/forum"],
+  ["Fundraising Hub", "/fundraising"],
+];
+export function Brand({ small = false }: { small?: boolean }) {
+  return (
+    <Link to="/" className="inline-block">
+      <div
+        className={`font-bold text-navy ${small ? "text-xl" : "text-[26px]"}`}
+      >
+        MemConnect
+      </div>
+      <div className="text-[11px] text-muted">
+        {small
+          ? "Support, care and connection"
+          : "SUPPORT • COMMUNITY • CONNECTION"}
+      </div>
+    </Link>
+  );
+}
+export function Header({
+  home = false,
+  auth = false,
+  resource = false,
+}: {
+  home?: boolean;
+  auth?: boolean;
+  resource?: boolean;
+}) {
+  return (
+    <header className="bg-white border-b border-line">
+      {home && (
+        <div className="bg-navy text-center text-xs text-[#c0d8e1] py-3">
+          A community built on connection, care and support
+        </div>
+      )}
+      <div
+        className={`container-wide flex flex-wrap items-center justify-between gap-5 py-6 ${home ? "md:min-h-28" : "md:min-h-[90px]"}`}
+      >
+        <Brand />
+        {auth ? (
+          <Link className="small-link" to="/">
+            Back to home
+          </Link>
+        ) : (
+          <>
+            <nav
+              aria-label="Main navigation"
+              className="flex flex-wrap gap-5 lg:gap-8 items-center text-sm font-bold"
+            >
+              {(resource
+                ? [
+                    ["Home", "/"],
+                    ["Resource Directory", "/resources"],
+                    ["Community", "/forum"],
+                    ["Knowledge Base", "/knowledge"],
+                  ]
+                : navLinks
+              ).map(([label, path]) => (
+                <NavLink
+                  key={path}
+                  to={path}
+                  className={({ isActive }) =>
+                    isActive
+                      ? "text-primary underline underline-offset-8"
+                      : "hover:text-primary"
+                  }
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="flex items-center gap-2">
+              <button
+                aria-label="English (only language in the supplied design)"
+                className="btn-outline px-3 py-2"
+                disabled
+              >
+                EN <ChevronDown size={12} />
+              </button>
+              <Link
+                className="btn-outline border-[#f2d9d6] bg-[#fff3f1] text-danger px-3 py-2"
+                to="/emergency"
+              >
+                Emergency
+              </Link>
+              <Link className="btn py-2.5 px-7" to="/login">
+                Sign in
+              </Link>
+            </div>
+          </>
+        )}
+      </div>
+    </header>
+  );
+}
+export function Footer() {
+  return (
+    <footer className="bg-navy text-white py-10">
+      <div className="container-main grid gap-8 md:grid-cols-[1.8fr_1fr_1fr]">
+        <div>
+          <h2 className="text-xl">MemConnect</h2>
+          <p className="text-xs text-[#b9d1db] mt-2">
+            Connection, care and community.
+          </p>
+        </div>
+        <div>
+          <h3 className="text-sm mb-3">Explore</h3>
+          {navLinks.slice(0, 3).map(([label, path]) => (
+            <Link
+              className="block text-xs text-[#c4d9e0] my-2"
+              key={path}
+              to={path}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+        <div>
+          <h3 className="text-sm mb-3">Get involved</h3>
+          <Link className="block text-xs text-[#c4d9e0] my-2" to="/dashboard">
+            Volunteering
+          </Link>
+          <Link className="block text-xs text-[#c4d9e0]" to="/fundraising">
+            Fundraising Hub
+          </Link>
+          <Link className="block text-xs text-[#c4d9e0] my-2" to="/emergency">
+            Contact support
+          </Link>
+        </div>
+      </div>
+    </footer>
+  );
+}
+export function CompactLayout({
+  title,
+  subtitle,
+  description,
+  icon,
+  light = false,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  description: string;
+  icon: LucideIcon;
+  light?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <main className="min-h-screen bg-mist py-6">
+      <div className="mx-auto max-w-[720px] px-5 sm:px-10">
+        <div className="border-b border-line pb-2 mb-4">
+          <Brand small />
+        </div>
+        <section
+          className={`rounded-2xl flex items-center gap-5 p-6 mb-5 ${light ? "bg-white" : "bg-navy text-white"}`}
+        >
+          <IconTile icon={icon} tone="dark" large />
+          <div>
+            <h1 className="text-[30px] leading-tight">{title}</h1>
+            <p className={light ? "text-ink" : "text-[#c7dce3]"}>{subtitle}</p>
+            <p
+              className={`mt-1 text-sm ${light ? "text-ink" : "text-[#c7dce3]"}`}
+            >
+              {description}
+            </p>
+          </div>
+        </section>
+        {children}
+      </div>
+    </main>
+  );
+}
