@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #153648;
+  --color-primary: #20495b;
+  --color-ink: #203744;
+  --color-muted: #78868d;
+  --color-page: #f3f6f7;
+  --color-mist: #e7f2f3;
+  --color-line: #dce2e4;
+  --color-danger: #a14340;
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+@layer base {
+  body {
+    @apply m-0 bg-page text-ink font-sans antialiased;
+  }
+  button,
+  a,
+  select {
+    @apply cursor-pointer;
+  }
+  button:disabled {
+    @apply cursor-not-allowed opacity-50;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    @apply outline-2 outline-offset-2 outline-primary;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-bold;
+  }
+  input,
+  textarea,
+  select {
+    @apply min-w-0;
+  }
+}
+@layer components {
+  .container-wide {
+    @apply mx-auto w-full max-w-[1248px] px-5 xl:px-0;
+  }
+  .container-main {
+    @apply mx-auto w-full max-w-[1200px] px-5 xl:px-0;
+  }
+  .card {
+    @apply rounded-2xl bg-white border border-line;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-navy;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-white px-5 py-3 text-sm font-bold text-primary hover:bg-mist;
+  }
+  .field {
+    @apply w-full rounded-lg border border-[#cfd7d9] bg-white px-4 py-4 text-sm text-ink placeholder:text-muted;
+  }
+  .field-soft {
+    @apply bg-page;
+  }
+  .section-title {
+    @apply text-[28px] leading-tight font-bold;
+  }
+  .small-link {
+    @apply text-sm font-bold text-primary hover:underline;
+  }
+  .pill {
+    @apply rounded-full border border-line bg-white px-5 py-2 text-sm font-bold text-primary;
+  }
+  .form-label {
+    @apply block text-sm font-bold mb-2;
+  }
+}
