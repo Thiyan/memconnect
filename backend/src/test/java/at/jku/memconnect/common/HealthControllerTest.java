@@ -11,10 +11,11 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import at.jku.memconnect.config.CorsConfig;
+import at.jku.memconnect.config.JwtConfig;
 import at.jku.memconnect.config.SecurityConfig;
 
 @WebMvcTest(HealthController.class)
-@Import({SecurityConfig.class, CorsConfig.class})
+@Import({SecurityConfig.class, CorsConfig.class, JwtConfig.class})
 class HealthControllerTest {
 
     @Autowired

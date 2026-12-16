@@ -36,3 +36,14 @@ springdoc:
 memconnect:
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  jwt:
+    # HS256 needs at least 32 characters. Set JWT_SECRET in every real environment.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+    expiration: ${JWT_EXPIRATION:PT24H}
+  password-reset:
+    expiration: PT30M
+  admin:
+    # The admin account is created on startup only when ADMIN_PASSWORD is set.
+    email: ${ADMIN_EMAIL:admin@memconnect.local}
+    password: ${ADMIN_PASSWORD:}

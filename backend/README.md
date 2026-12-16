@@ -38,7 +38,9 @@ Settings come from environment variables, with defaults that match `infra/docker
 | `DB_USER` / `DB_PASSWORD` | `memconnect` | Database login |
 | `PORT` | `8080` | API port |
 | `CORS_ORIGINS` | `http://localhost:5173` | Frontend origins allowed to call the API |
-| `JWT_SECRET` | – | Signing key for login tokens (Auth module) |
+| `JWT_SECRET` | dev-only value | Signing key for login tokens, at least 32 characters |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@memconnect.local` / – | Admin account created on startup if the password is set |
+| `FRONTEND_URL` | `http://localhost:5173` | Used in password reset links |
 | `LLM_API_KEY` | – | Chatbot LLM key (Chatbot module) |
 
 ## Tests
@@ -95,6 +97,28 @@ The schema is defined by SQL files in `src/main/resources/db/migration/`. On sta
 - Never edit a migration that has already been merged; Flyway will refuse to start.
 - Announce the next version number in the team chat before merging, so two branches don't both add the same `V<n>`.
 - To reset your local database: `docker compose -f infra/docker-compose.yml down -v`.
+
+## Authentication
+
+Login uses JWT. Register or log in, then send the token with every protected request:
+
+```
+Authorization: Bearer <token>
+```
+
+In Swagger UI, click **Authorize** and paste the token (without "Bearer").
+
+| Endpoint | Auth | Purpose |
+| --- | --- | --- |
+| `POST /api/v1/auth/register` | public | Create an account (registration form fields), returns a token |
+| `POST /api/v1/auth/login` | public | Returns a token (valid 24 h) |
+| `GET /api/v1/auth/me` | token | The logged-in user |
+| `POST /api/v1/auth/forgot-password` | public | Creates a reset link (logged to the console in the prototype; no email is sent) |
+| `POST /api/v1/auth/reset-password` | public | Sets a new password with the token from the link |
+
+- **Roles:** CAREGIVER, VOLUNTEER, SPECIALIST, PATIENT (chosen at registration) and ADMIN.
+- **Public without a token:** reading categories, articles, resources, emergency contacts, forum and fundraising campaigns. Everything else needs a token.
+- **Admin account:** set `ADMIN_PASSWORD` (and optionally `ADMIN_EMAIL`, default `admin@memconnect.local`) and it is created on startup.
 
 ## Error responses
 

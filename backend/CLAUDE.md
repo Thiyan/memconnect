@@ -35,7 +35,14 @@ Cross-module calls go through the other module's service (e.g. `NotificationServ
 - Validate request DTOs with `@Valid` + jakarta constraints.
 - Errors: throw `NotFoundException` (404), `BadRequestException` (400) or `ConflictException` (409); `GlobalExceptionHandler` returns the `ApiError` JSON.
 - Lombok is available (`@Getter`, `@Setter`, `@RequiredArgsConstructor`); avoid `@Data` on entities.
-- Tests: `@WebMvcTest` for controllers (add `@Import({SecurityConfig.class, CorsConfig.class})`), `@SpringBootTest @ActiveProfiles("test")` for integration (H2, Flyway off). Run `mvn test` before opening a PR.
+- Tests: `@WebMvcTest` for controllers (add `@Import({SecurityConfig.class, CorsConfig.class, JwtConfig.class})` and `@WithMockUser` for protected endpoints), `@SpringBootTest @ActiveProfiles("test")` for integration (H2, Flyway off). Run `mvn test` before opening a PR.
+
+## Auth in other modules
+- Logged-in user: inject `auth.security.CurrentUser` → `id()`, `role()`, `isAdmin()`, `get()` (entity).
+- Link entities to users with `@ManyToOne User` from `auth.model.User`.
+- Admin-only endpoints: `@PreAuthorize("hasRole('ADMIN')")`; other roles: `hasRole('VOLUNTEER')`, etc.
+- Public GET paths are listed in `SecurityConfig.PUBLIC_GET`; everything else needs a token.
+- Integration tests get a token by calling `/api/v1/auth/register` (see `AuthControllerTest`).
 
 ## Run locally
 ```
