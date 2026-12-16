@@ -120,6 +120,21 @@ In Swagger UI, click **Authorize** and paste the token (without "Bearer").
 - **Public without a token:** reading categories, articles, resources, emergency contacts, forum and fundraising campaigns. Everything else needs a token.
 - **Admin account:** set `ADMIN_PASSWORD` (and optionally `ADMIN_EMAIL`, default `admin@memconnect.local`) and it is created on startup.
 
+## Community Forum
+
+| Endpoint | Auth | Purpose |
+| --- | --- | --- |
+| `GET /api/v1/forum/posts?categoryId=&q=&page=0&size=10` | public | Recent discussions, newest first; filter by category, search title and text |
+| `GET /api/v1/forum/posts/{id}` | public | One discussion with its replies |
+| `POST /api/v1/forum/posts` | token | Start a discussion (`title`, `body`, optional `categoryId`, `attachmentUrl`) |
+| `PUT /api/v1/forum/posts/{id}` | author | Edit a discussion |
+| `DELETE /api/v1/forum/posts/{id}` | author or admin | Delete a discussion and its replies |
+| `POST /api/v1/forum/posts/{id}/comments` | token | Reply (`body`) |
+| `DELETE /api/v1/forum/comments/{id}` | author or admin | Delete a reply |
+| `GET /api/v1/forum/categories` | public | Forum categories with post counts |
+
+Each post and reply has `canEdit` / `canDelete` flags for the logged-in viewer, so the frontend knows when to show the Edit and Delete buttons. Paged lists return `content`, `page`, `size`, `totalElements` and `totalPages`.
+
 ## Error responses
 
 Every error returns the same JSON shape:
