@@ -13,6 +13,16 @@ export const endpoints = {
   resource: (id: number) => `/api/v1/resources/${id}`,
   resourceCategories: "/api/v1/resources/categories",
   emergencyContacts: "/api/v1/emergency-contacts",
+  volunteer: {
+    dashboard: "/api/v1/volunteer/dashboard",
+    tasks: "/api/v1/volunteer/tasks",
+    hours: "/api/v1/volunteer/hours",
+  },
+  supportRequests: "/api/v1/support-requests",
+  supportRequest: (id: number) => `/api/v1/support-requests/${id}`,
+  events: "/api/v1/events",
+  event: (id: number) => `/api/v1/events/${id}`,
+  eventVolunteers: (id: number) => `/api/v1/events/${id}/volunteers`,
   forum: {
     categories: "/api/v1/forum/categories",
     posts: "/api/v1/forum/posts",

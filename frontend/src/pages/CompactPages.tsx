@@ -19,8 +19,14 @@ import { DemoNotice, Field, IconTile, TextArea } from "../components/ui";
 import { config } from "../config/env";
 import { useApiData } from "../hooks/useApiData";
 import { getEmergencyContacts } from "../services/content";
+import { createEvent } from "../services/volunteer";
+import { useAuth } from "../auth/AuthContext";
+import { useNavigate } from "react-router-dom";
 
 export function CreateEvent() {
+  const live = config.mode === "api";
+  const { user } = useAuth();
+  const navigate = useNavigate();
   return (
     <CompactLayout
       title="Create Event"
@@ -30,7 +36,36 @@ export function CreateEvent() {
     >
       <ValidatedForm
         className="card p-5 sm:px-6 space-y-3 [&_input:not([type=file])]:h-12"
-        confirmation="Event validated locally. Nothing was posted or uploaded."
+        confirmation={
+          live
+            ? "Your event has been posted."
+            : "Event validated locally. Nothing was posted or uploaded."
+        }
+        fieldMap={{ startsAt: "date", contactInfo: "contact" }}
+        onSubmit={
+          live
+            ? async (form) => {
+                if (!user) {
+                  navigate("/login");
+                  return;
+                }
+                const d = new FormData(form);
+                const value = (name: string) => String(d.get(name) ?? "").trim();
+                // Date and time are the organizer's local time.
+                const startsAt = new Date(`${value("date")}T${value("time")}`).toISOString();
+                await createEvent({
+                  title: value("title"),
+                  details: value("details"),
+                  startsAt,
+                  location: value("location"),
+                  contactInfo: value("contact"),
+                  attachmentUrl: value("attachmentUrl") || undefined,
+                  volunteersNeeded: Number(value("volunteersNeeded") || 0),
+                });
+                form.reset();
+              }
+            : undefined
+        }
       >
         <p className="text-right text-xs text-muted">* Required fields</p>
         <Field
@@ -80,13 +115,34 @@ export function CreateEvent() {
           placeholder="Organizer email or phone number"
           className="field-soft"
         />
-        <Field
-          label="Attachment or image (optional)"
-          type="file"
-          name="attachment"
-          className="field-soft"
-          accept="image/*,.pdf"
-        />
+        {live ? (
+          <div className="grid gap-3 min-[700px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <Field
+              label="Volunteers needed"
+              type="number"
+              name="volunteersNeeded"
+              min={0}
+              max={500}
+              defaultValue={0}
+              className="field-soft"
+            />
+            <Field
+              label="Attachment link (optional)"
+              type="url"
+              name="attachmentUrl"
+              placeholder="https://..."
+              className="field-soft"
+            />
+          </div>
+        ) : (
+          <Field
+            label="Attachment or image (optional)"
+            type="file"
+            name="attachment"
+            className="field-soft"
+            accept="image/*,.pdf"
+          />
+        )}
         <div className="border-t border-line mt-5 pt-4 flex flex-wrap justify-end gap-3">
           <button className="btn-outline bg-page sm:w-33" type="reset">
             Cancel
