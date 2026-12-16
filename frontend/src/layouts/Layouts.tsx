@@ -124,6 +124,7 @@ export function CompactLayout({
   description,
   icon,
   light = false,
+  showNavigation = false,
   children,
 }: {
   title: string;
@@ -131,30 +132,38 @@ export function CompactLayout({
   description: string;
   icon: LucideIcon;
   light?: boolean;
+  showNavigation?: boolean;
   children: ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-mist py-6">
-      <div className="mx-auto max-w-[720px] px-5 sm:px-10">
-        <div className="border-b border-line pb-2 mb-4">
-          <Brand small />
+    <>
+      {showNavigation && <Header />}
+      <main className="min-h-screen bg-mist py-6">
+        <div className="mx-auto max-w-[720px] px-5 sm:px-10">
+          {!showNavigation && (
+            <div className="border-b border-line pb-2 mb-4">
+              <Brand small />
+            </div>
+          )}
+          <section
+            className={`rounded-2xl flex items-center gap-5 p-6 mb-5 ${light ? "bg-white" : "bg-navy text-white"}`}
+          >
+            <IconTile icon={icon} tone="dark" large />
+            <div>
+              <h1 className="text-[30px] leading-tight">{title}</h1>
+              <p className={light ? "text-ink" : "text-[#c7dce3]"}>
+                {subtitle}
+              </p>
+              <p
+                className={`mt-1 text-sm ${light ? "text-ink" : "text-[#c7dce3]"}`}
+              >
+                {description}
+              </p>
+            </div>
+          </section>
+          {children}
         </div>
-        <section
-          className={`rounded-2xl flex items-center gap-5 p-6 mb-5 ${light ? "bg-white" : "bg-navy text-white"}`}
-        >
-          <IconTile icon={icon} tone="dark" large />
-          <div>
-            <h1 className="text-[30px] leading-tight">{title}</h1>
-            <p className={light ? "text-ink" : "text-[#c7dce3]"}>{subtitle}</p>
-            <p
-              className={`mt-1 text-sm ${light ? "text-ink" : "text-[#c7dce3]"}`}
-            >
-              {description}
-            </p>
-          </div>
-        </section>
-        {children}
-      </div>
-    </main>
+      </main>
+    </>
   );
 }
