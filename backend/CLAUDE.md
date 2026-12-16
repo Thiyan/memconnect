@@ -45,6 +45,10 @@ Cross-module calls go through the other module's service (e.g. `NotificationServ
 - Public GET paths are listed in `SecurityConfig.PUBLIC_GET`; everything else needs a token.
 - Integration tests get a token by calling `/api/v1/auth/register` (see `AuthControllerTest`).
 
+## Notifications from other modules
+- Inject `notification.service.NotificationService` and call `notify(recipientUserOrId, NotificationType.X, "Short title", "/frontend/path")` inside your own `@Transactional` method.
+- `NotificationType` values match the DB check constraint; adding a type needs a new migration.
+
 ## Run locally
 ```
 docker compose -f infra/docker-compose.yml up db   # from repo root

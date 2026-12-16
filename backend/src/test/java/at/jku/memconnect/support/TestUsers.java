@@ -24,13 +24,22 @@ public final class TestUsers {
     private TestUsers() {
     }
 
+    /** A registered test user: token for the Authorization header, and the user id. */
+    public record Registered(String token, long id) {
+    }
+
     public static String caregiverToken(MockMvc mockMvc, ObjectMapper objectMapper) throws Exception {
+        return register(mockMvc, objectMapper, "CAREGIVER").token();
+    }
+
+    /** Registers a new user with the given role (CAREGIVER, VOLUNTEER, SPECIALIST, PATIENT). */
+    public static Registered register(MockMvc mockMvc, ObjectMapper objectMapper, String role) throws Exception {
         Map<String, Object> form = new HashMap<>();
         form.put("fullName", "Alex Morgan");
         form.put("email", "user-" + UUID.randomUUID() + "@example.com");
         form.put("phone", "+43 660 1234567");
         form.put("postalCode", "4040");
-        form.put("role", "CAREGIVER");
+        form.put("role", role);
         form.put("password", "secret123");
         form.put("confirmPassword", "secret123");
         form.put("acceptTerms", true);
@@ -39,7 +48,8 @@ public final class TestUsers {
                         .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsString(form)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        return objectMapper.readTree(body).get("token").asText();
+        var json = objectMapper.readTree(body);
+        return new Registered(json.get("token").asText(), json.at("/user/id").asLong());
     }
 
     public static String adminToken(MockMvc mockMvc, ObjectMapper objectMapper, UserRepository users,
