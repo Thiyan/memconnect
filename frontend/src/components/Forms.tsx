@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { config } from "../config/env";
+import { apiErrorBody, errorMessage } from "../services/api";
 
 type Errors = Record<string, string>;
 const ErrorsContext = createContext<Errors>({});
@@ -77,18 +78,25 @@ export function ValidatedForm({
   children,
   className,
   onValid,
+  onSubmit,
+  fieldMap,
   notice,
   confirmation,
 }: {
   children: ReactNode;
   className: string;
   onValid?: (form: HTMLFormElement) => void;
+  /** Sends the form to the backend. Field errors from the server are shown on the matching inputs. */
+  onSubmit?: (form: HTMLFormElement) => Promise<void>;
+  /** Backend field name -> form input name, when they differ (e.g. fullName -> name). */
+  fieldMap?: Record<string, string>;
   notice?: string;
   confirmation?: string;
 }) {
   const [errors, setErrors] = useState<Errors>({});
   const [submitted, setSubmitted] = useState(false);
   const [complete, setComplete] = useState(false);
+  const [serverError, setServerError] = useState("");
   return (
     <ErrorsContext.Provider value={errors}>
       <form
@@ -98,6 +106,7 @@ export function ValidatedForm({
           setErrors({});
           setSubmitted(false);
           setComplete(false);
+          setServerError("");
         }}
         onChange={(e) => {
           setComplete(false);
@@ -110,16 +119,52 @@ export function ValidatedForm({
           setErrors(next);
           setSubmitted(true);
           setComplete(false);
+          setServerError("");
           const first = Object.keys(next)[0];
           if (first) {
             form.querySelector<HTMLElement>('[name="' + first + '"]')?.focus();
             return;
           }
           onValid?.(form);
-          setComplete(true);
+          if (!onSubmit) {
+            setComplete(true);
+            return;
+          }
+          const buttons = form.querySelectorAll<HTMLButtonElement>(
+            'button[type="submit"], button:not([type])',
+          );
+          buttons.forEach((b) => (b.disabled = true));
+          form.setAttribute("aria-busy", "true");
+          onSubmit(form)
+            .then(() => setComplete(true))
+            .catch((error: unknown) => {
+              const fields = apiErrorBody(error)?.fieldErrors ?? {};
+              const mapped: Errors = {};
+              for (const [key, message] of Object.entries(fields)) {
+                mapped[fieldMap?.[key] ?? key] = message;
+              }
+              setErrors(mapped);
+              const firstServer = Object.keys(mapped)[0];
+              if (firstServer) {
+                form.querySelector<HTMLElement>('[name="' + firstServer + '"]')?.focus();
+              }
+              setServerError(errorMessage(error));
+            })
+            .finally(() => {
+              buttons.forEach((b) => (b.disabled = false));
+              form.removeAttribute("aria-busy");
+            });
         }}
       >
         {children}
+        {serverError && (
+          <p
+            role="alert"
+            className="col-span-full rounded-lg border border-[#f2d9d6] bg-[#fff3f1] p-3 text-sm text-danger"
+          >
+            {serverError}
+          </p>
+        )}
         {complete && notice && (
           <p
             role="status"
@@ -133,7 +178,8 @@ export function ValidatedForm({
             role="status"
             className="col-span-full rounded-lg border border-green-200 bg-green-50 p-3 text-sm font-bold text-green-800"
           >
-            {config.mode === "demo" ? "Demo only. " : "Local preview only. "}
+            {!onSubmit &&
+              (config.mode === "demo" ? "Demo only. " : "Local preview only. ")}
             {confirmation}
           </p>
         )}
