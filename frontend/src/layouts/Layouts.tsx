@@ -1,7 +1,13 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { ChevronDown, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
+
+/**
+ * True inside the member layout (sidebar). There the layout renders one full-width header
+ * above the sidebar, so the headers that pages render themselves are skipped.
+ */
+export const SidebarLayoutContext = createContext(false);
 import { IconTile } from "../components/ui";
 
 export const navLinks = [
@@ -26,16 +32,36 @@ export function Brand({ small = false }: { small?: boolean }) {
     </Link>
   );
 }
-export function Header({ auth = false }: { auth?: boolean }) {
+export function Header({ auth = false, top = false }: { auth?: boolean; top?: boolean }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const inSidebarLayout = useContext(SidebarLayoutContext);
+  // In the member layout only the layout's own full-width header (top) is shown.
+  if (inSidebarLayout && !top) return null;
   return (
     <header className="bg-page border-b border-line">
       <div
-        className={`container-wide flex flex-wrap items-center justify-between gap-5 py-6 ${auth ? "md:min-h-[90px]" : "md:min-h-28"}`}
+        className={`${top ? "w-full px-6 lg:px-8" : "container-wide"} flex flex-wrap items-center justify-between gap-5 py-6 ${auth ? "md:min-h-[90px]" : "md:min-h-28"}`}
       >
         <Brand />
-        {auth ? (
+        {user && !auth ? (
+          // Signed in: members navigate with the sidebar, so the header shows only name and Log out.
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-bold text-navy px-2">
+              {user.fullName.split(" ")[0]}
+            </span>
+            <button
+              type="button"
+              className="btn py-2.5 px-7"
+              onClick={() => {
+                logout();
+                navigate("/");
+              }}
+            >
+              Log out
+            </button>
+          </div>
+        ) : auth ? (
           <Link className="small-link" to="/">
             Back to home
           </Link>
@@ -73,27 +99,9 @@ export function Header({ auth = false }: { auth?: boolean }) {
               >
                 Emergency
               </Link>
-              {user ? (
-                <>
-                  <span className="hidden sm:inline text-sm font-bold text-navy px-2">
-                    {user.fullName.split(" ")[0]}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn py-2.5 px-7"
-                    onClick={() => {
-                      logout();
-                      navigate("/");
-                    }}
-                  >
-                    Log out
-                  </button>
-                </>
-              ) : (
-                <Link className="btn py-2.5 px-7" to="/login">
-                  Sign in
-                </Link>
-              )}
+              <Link className="btn py-2.5 px-7" to="/login">
+                Sign in
+              </Link>
             </div>
           </>
         )}
@@ -156,12 +164,13 @@ export function CompactLayout({
   showNavigation?: boolean;
   children: ReactNode;
 }) {
+  const inSidebarLayout = useContext(SidebarLayoutContext);
   return (
     <>
       {showNavigation && <Header />}
       <main className="min-h-screen bg-mist py-6">
         <div className="mx-auto max-w-[720px] px-5 sm:px-10">
-          {!showNavigation && (
+          {!showNavigation && !inSidebarLayout && (
             <div className="border-b border-line pb-2 mb-4">
               <Brand small />
             </div>

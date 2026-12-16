@@ -26,9 +26,9 @@ const languageCodes: Record<string, string> = { english: "en", german: "de", deu
 /** Backend calls only in api mode; demo mode keeps the original preview behaviour. */
 const live = config.mode === "api";
 
-/** Where to go after signing in: volunteers to their dashboard, everyone else home. */
-function homeFor(user: User) {
-  return user.role === "VOLUNTEER" ? "/dashboard" : "/";
+/** Where members land after signing in or registering: volunteers their dashboard, others the forum. */
+export function homeFor(user: User) {
+  return user.role === "VOLUNTEER" ? "/dashboard" : "/forum";
 }
 function text(data: FormData, name: string) {
   const value = String(data.get(name) ?? "").trim();

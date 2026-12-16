@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   ClipboardList,
@@ -7,6 +7,8 @@ import {
   Scale,
 } from "lucide-react";
 import { Header } from "../layouts/Layouts";
+import { useAuth } from "../auth/AuthContext";
+import { homeFor } from "./Auth";
 import { IconTile, SearchBox } from "../components/ui";
 import hero from "../assets/home-hero.webp";
 
@@ -58,6 +60,9 @@ const roles = [
 ];
 export default function Home() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  // The homepage is the public landing page; signed-in members go to their landing page.
+  if (user) return <Navigate to={homeFor(user)} replace />;
   return (
     <>
       <Header />
