@@ -35,7 +35,7 @@ export function Header({
   resource?: boolean;
 }) {
   return (
-    <header className="bg-white border-b border-line">
+    <header className={`${home ? "bg-page" : "bg-white"} border-b border-line`}>
       {home && (
         <div className="bg-navy text-center text-xs text-[#c0d8e1] py-3">
           A community built on connection, care and support
