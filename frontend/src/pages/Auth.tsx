@@ -17,7 +17,7 @@ function AuthCard({
 }) {
   return (
     <>
-      <Header auth />
+      <Header />
       <main className="px-5 py-10">
         <section
           className={`card rounded-[28px] mx-auto pt-14 pb-8 px-6 ${wide ? "max-w-[840px] sm:px-20" : "max-w-[630px] sm:px-[114px] sm:pt-24"}`}

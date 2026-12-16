@@ -25,24 +25,11 @@ export function Brand({ small = false }: { small?: boolean }) {
     </Link>
   );
 }
-export function Header({
-  home = false,
-  auth = false,
-  resource = false,
-}: {
-  home?: boolean;
-  auth?: boolean;
-  resource?: boolean;
-}) {
+export function Header({ auth = false }: { auth?: boolean }) {
   return (
-    <header className="bg-white border-b border-line">
-      {home && (
-        <div className="bg-navy text-center text-xs text-[#c0d8e1] py-3">
-          A community built on connection, care and support
-        </div>
-      )}
+    <header className="bg-page border-b border-line">
       <div
-        className={`container-wide flex flex-wrap items-center justify-between gap-5 py-6 ${home ? "md:min-h-28" : "md:min-h-[90px]"}`}
+        className={`container-wide flex flex-wrap items-center justify-between gap-5 py-6 ${auth ? "md:min-h-[90px]" : "md:min-h-28"}`}
       >
         <Brand />
         {auth ? (
@@ -55,15 +42,7 @@ export function Header({
               aria-label="Main navigation"
               className="flex flex-wrap gap-5 lg:gap-8 items-center text-sm font-bold"
             >
-              {(resource
-                ? [
-                    ["Home", "/"],
-                    ["Resource Directory", "/resources"],
-                    ["Community", "/forum"],
-                    ["Knowledge Base", "/knowledge"],
-                  ]
-                : navLinks
-              ).map(([label, path]) => (
+              {navLinks.map(([label, path]) => (
                 <NavLink
                   key={path}
                   to={path}
@@ -145,6 +124,7 @@ export function CompactLayout({
   description,
   icon,
   light = false,
+  showNavigation = false,
   children,
 }: {
   title: string;
@@ -152,30 +132,38 @@ export function CompactLayout({
   description: string;
   icon: LucideIcon;
   light?: boolean;
+  showNavigation?: boolean;
   children: ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-mist py-6">
-      <div className="mx-auto max-w-[720px] px-5 sm:px-10">
-        <div className="border-b border-line pb-2 mb-4">
-          <Brand small />
+    <>
+      {showNavigation && <Header />}
+      <main className="min-h-screen bg-mist py-6">
+        <div className="mx-auto max-w-[720px] px-5 sm:px-10">
+          {!showNavigation && (
+            <div className="border-b border-line pb-2 mb-4">
+              <Brand small />
+            </div>
+          )}
+          <section
+            className={`rounded-2xl flex items-center gap-5 p-6 mb-5 ${light ? "bg-white" : "bg-navy text-white"}`}
+          >
+            <IconTile icon={icon} tone="dark" large />
+            <div>
+              <h1 className="text-[30px] leading-tight">{title}</h1>
+              <p className={light ? "text-ink" : "text-[#c7dce3]"}>
+                {subtitle}
+              </p>
+              <p
+                className={`mt-1 text-sm ${light ? "text-ink" : "text-[#c7dce3]"}`}
+              >
+                {description}
+              </p>
+            </div>
+          </section>
+          {children}
         </div>
-        <section
-          className={`rounded-2xl flex items-center gap-5 p-6 mb-5 ${light ? "bg-white" : "bg-navy text-white"}`}
-        >
-          <IconTile icon={icon} tone="dark" large />
-          <div>
-            <h1 className="text-[30px] leading-tight">{title}</h1>
-            <p className={light ? "text-ink" : "text-[#c7dce3]"}>{subtitle}</p>
-            <p
-              className={`mt-1 text-sm ${light ? "text-ink" : "text-[#c7dce3]"}`}
-            >
-              {description}
-            </p>
-          </div>
-        </section>
-        {children}
-      </div>
-    </main>
+      </main>
+    </>
   );
 }

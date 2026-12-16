@@ -4,11 +4,20 @@ import { config } from "../config/env";
 // Keep JWTs in memory rather than persistent browser storage.
 // The backend team must define token refresh, response shape and authorization.
 let accessToken: string | null = null;
+const listeners = new Set<() => void>();
+export function hasAccessToken() {
+  return Boolean(accessToken);
+}
+export function subscribeToSession(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
 export function setAccessToken(token: string | null) {
   accessToken = token;
+  listeners.forEach((listener) => listener());
 }
 export function clearAccessToken() {
-  accessToken = null;
+  setAccessToken(null);
 }
 
 export const api = axios.create({ baseURL: config.apiBaseUrl, timeout: 15000 });

@@ -116,7 +116,7 @@ export function Resources() {
   }
   return (
     <>
-      <Header resource />
+      <Header />
       <PageIntro title="Resource Directory" tag="MEMCONNECT RESOURCES">
         Find trusted support, helpful services and community resources.
         <br />

@@ -123,6 +123,7 @@ export function Emergency() {
   return (
     <CompactLayout
       title="Emergency Contacts"
+      showNavigation
       subtitle="Get the right help when you need it"
       description="Austria · National emergency and support numbers"
       icon={Phone}

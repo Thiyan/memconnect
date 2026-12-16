@@ -7,6 +7,8 @@ import { Login, Register, ForgotPassword } from "./pages/Auth";
 import { CreateEvent, Emergency, Membuddy } from "./pages/CompactPages";
 import { Fundraising, RequestFund } from "./pages/Fundraising";
 import Dashboard from "./pages/Dashboard";
+import { Footer } from "./layouts/Layouts";
+import { MemberLayout } from "./layouts/MemberLayout";
 
 export default function App() {
   const { pathname } = useLocation();
@@ -14,31 +16,36 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [pathname]);
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/knowledge" element={<Knowledge />} />
-      <Route path="/resources" element={<Resources />} />
-      <Route path="/forum" element={<Forum />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/events/create" element={<CreateEvent />} />
-      <Route path="/emergency" element={<Emergency />} />
-      <Route path="/membuddy" element={<Membuddy />} />
-      <Route path="/fundraising" element={<Fundraising />} />
-      <Route path="/fundraising/request" element={<RequestFund />} />
-      <Route
-        path="*"
-        element={
-          <main className="p-12">
-            <h1 className="text-3xl">Page not found</h1>
-            <Link className="small-link" to="/">
-              Back to home
-            </Link>
-          </main>
-        }
-      />
-    </Routes>
+    <div className="flex min-h-screen flex-col">
+      <MemberLayout>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/knowledge" element={<Knowledge />} />
+          <Route path="/resources" element={<Resources />} />
+          <Route path="/forum" element={<Forum />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/events/create" element={<CreateEvent />} />
+          <Route path="/emergency" element={<Emergency />} />
+          <Route path="/membuddy" element={<Membuddy />} />
+          <Route path="/fundraising" element={<Fundraising />} />
+          <Route path="/fundraising/request" element={<RequestFund />} />
+          <Route
+            path="*"
+            element={
+              <main className="p-12">
+                <h1 className="text-3xl">Page not found</h1>
+                <Link className="small-link" to="/">
+                  Back to home
+                </Link>
+              </main>
+            }
+          />
+        </Routes>
+      </MemberLayout>
+      <Footer />
+    </div>
   );
 }

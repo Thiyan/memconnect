@@ -2,17 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, ClipboardList, Calendar, Star, ChevronDown } from "lucide-react";
 import { Dialog, IconTile } from "../components/ui";
-const sidebar = [
-  ["Community Forum", "/forum"],
-  ["Resource directory", "/resources"],
-  ["Knowledge base", "/knowledge"],
-  ["Volunteer Dashboard", "/dashboard"],
-  ["Create Events", "/events/create"],
-  ["Fundraising Hub", "/fundraising"],
-  ["Fundraising Approvals", ""],
-  ["MemBuddy Request", "/membuddy"],
-  ["MemBuddy Notification", ""],
-];
+import { Header } from "../layouts/Layouts";
 const stats = [
   {
     label: "VERIFIED HOURS",
@@ -88,6 +78,15 @@ const events = [
 ];
 
 export default function Dashboard() {
+  return (
+    <>
+      <Header />
+      <VolunteerOverview />
+    </>
+  );
+}
+
+function VolunteerOverview() {
   const [detail, setDetail] = useState<{
     title: string;
     description: string;
@@ -96,37 +95,9 @@ export default function Dashboard() {
   const open = (title: string, description: string) =>
     setDetail({ title, description });
   return (
-    <main className="min-h-screen flex flex-col md:flex-row gap-7 md:pl-4 md:pr-10 pb-12">
-      <aside className="bg-navy text-white px-4 py-8 md:w-[250px] shrink-0">
-        <Link className="block text-center text-xl font-bold mb-12" to="/">
-          Navigation Bar
-        </Link>
-        <nav className="flex flex-wrap md:block gap-3 space-y-0 md:space-y-2.5">
-          {sidebar.map(([label, path]) =>
-            path ? (
-              <Link
-                key={label}
-                className="block rounded-lg bg-[#2c5364] px-4 py-3.5 text-center text-sm font-bold text-[#d3e2e8] hover:bg-primary"
-                to={path}
-              >
-                {label}
-              </Link>
-            ) : (
-              <button
-                key={label}
-                className="block w-full rounded-lg bg-[#2c5364] px-4 py-3.5 text-sm font-bold text-[#d3e2e8]"
-                onClick={() =>
-                  open(label, "No screen or API for this feature was supplied.")
-                }
-              >
-                {label}
-              </button>
-            ),
-          )}
-        </nav>
-      </aside>
-      <div className="min-w-0 flex-1 pt-7 px-5 md:px-0">
-        <div className="flex items-center justify-between gap-3 mb-7">
+    <main className="min-h-screen pb-12 lg:pl-7 lg:pr-10">
+      <div className="min-w-0 pt-7 px-5 lg:px-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-7">
           <div>
             <h1 className="text-[30px]">Welcome back, Name</h1>
             <p className="text-muted mt-1">
@@ -139,7 +110,7 @@ export default function Dashboard() {
             <ChevronDown size={16} />
           </Link>
         </div>
-        <div className="grid gap-4 grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {stats.map((s) => (
             <article className="card p-5" key={s.label}>
               <div className="flex gap-3 items-center">
@@ -154,7 +125,7 @@ export default function Dashboard() {
           ))}
         </div>
         <div className="grid gap-5 mt-6 xl:grid-cols-[1.75fr_1fr]">
-          <section className="card p-7">
+          <section className="card min-w-0 p-4 sm:p-7">
             <div className="flex justify-between">
               <div>
                 <h2 className="text-xl">Shared Support Requests</h2>
@@ -210,7 +181,7 @@ export default function Dashboard() {
               View all requests →
             </button>
           </section>
-          <section className="card p-7">
+          <section className="card min-w-0 p-4 sm:p-7">
             <h2 className="text-xl">Rewards &amp; Badges</h2>
             <p className="text-xs text-muted mt-2">
               Your verified volunteering progress
@@ -240,7 +211,7 @@ export default function Dashboard() {
               </div>
             </div>
           </section>
-          <section className="card p-7">
+          <section className="card min-w-0 p-4 sm:p-7">
             <h2 className="text-xl">Local Volunteer Tasks</h2>
             <p className="text-xs text-muted mt-2">
               Your assigned tasks and their progress
@@ -290,7 +261,7 @@ export default function Dashboard() {
               View all tasks →
             </button>
           </section>
-          <section className="card p-7">
+          <section className="card min-w-0 p-4 sm:p-7">
             <h2 className="text-xl">Accept Events</h2>
             <p className="text-xs text-muted mt-2 mb-5">
               Find an event to volunteer at
