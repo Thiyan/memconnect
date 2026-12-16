@@ -16,6 +16,9 @@ import {
 } from "lucide-react";
 import { CompactLayout } from "../layouts/Layouts";
 import { DemoNotice, Field, IconTile, TextArea } from "../components/ui";
+import { config } from "../config/env";
+import { useApiData } from "../hooks/useApiData";
+import { getEmergencyContacts } from "../services/content";
 
 export function CreateEvent() {
   return (
@@ -119,7 +122,21 @@ const contacts = [
     urgent: false,
   },
 ];
+const contactIcons: Record<string, typeof Phone> = { "144": Cross, "133": ShieldCheck, "142": Heart };
+
 export function Emergency() {
+  // The built-in numbers show immediately and stay if the backend can't be reached;
+  // in api mode they are replaced by the emergency numbers from the Resource Directory.
+  const remote = useApiData(config.mode === "api" ? getEmergencyContacts : null, []);
+  const list = remote.data?.length
+    ? remote.data.map((c) => ({
+        number: c.number,
+        title: c.title,
+        description: c.description ?? "",
+        icon: contactIcons[c.number] ?? Phone,
+        urgent: c.level === "URGENT",
+      }))
+    : contacts;
   return (
     <CompactLayout
       title="Emergency Contacts"
@@ -130,7 +147,7 @@ export function Emergency() {
       light
     >
       <div className="space-y-4">
-        {contacts.map((c) => (
+        {list.map((c) => (
           <article
             className="card flex flex-wrap sm:flex-nowrap items-center gap-5 p-6"
             key={c.number}

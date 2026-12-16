@@ -7,4 +7,10 @@ export const endpoints = {
     forgotPassword: "/api/v1/auth/forgot-password",
     resetPassword: "/api/v1/auth/reset-password",
   },
+  articles: "/api/v1/articles",
+  article: (id: number) => `/api/v1/articles/${id}`,
+  resources: "/api/v1/resources",
+  resource: (id: number) => `/api/v1/resources/${id}`,
+  resourceCategories: "/api/v1/resources/categories",
+  emergencyContacts: "/api/v1/emergency-contacts",
 } as const;
