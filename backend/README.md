@@ -213,6 +213,24 @@ People share what is on their mind; volunteers, specialists and admins reply. Me
 
 `crisisContacts` comes from the emergency numbers in the Resource Directory (144, 133, 142), so the screen can always show where to get urgent help.
 
+## Fundraising Hub
+
+MemConnect doesn't handle money: campaigns link to an external platform, and admins update the amount raised for the progress bar.
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET /api/v1/fundraising/campaigns?categoryId=&q=&page=0&size=10` | public | Approved campaigns, newest first, with `goalAmount`, `raisedAmount`, `progressPercent` |
+| `GET /api/v1/fundraising/campaigns/{id}` | public | One approved campaign (requester and admins also see pending/rejected) |
+| `POST /api/v1/fundraising/campaigns` | token | Request a Fund (`title`, `requesterName`, `email`, `categoryId`, `goalAmount`, `description`, `linkUrl`); starts PENDING |
+| `GET /api/v1/fundraising/my-campaigns` | token | My requests, any status |
+| `PUT /api/v1/fundraising/campaigns/{id}` | requester | Edit while pending |
+| `DELETE /api/v1/fundraising/campaigns/{id}` | requester (pending) or admin | Withdraw / delete |
+| `GET /api/v1/fundraising/review?status=PENDING` | admin | Fundraising Approvals |
+| `POST /api/v1/fundraising/campaigns/{id}/approve` / `reject` | admin | Decide, optional `{"note": "..."}`; the requester is notified |
+| `PUT /api/v1/fundraising/campaigns/{id}/raised-amount` | admin | Update `raisedAmount` |
+
+The requester's email is only shown to the requester and admins.
+
 ## Community Forum
 
 | Endpoint | Auth | Purpose |
