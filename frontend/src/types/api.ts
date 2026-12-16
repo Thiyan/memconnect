@@ -40,3 +40,75 @@ export interface AuthResponse {
 export interface MessageResponse {
   message: string;
 }
+
+// ---------- Content: categories, Knowledge Base, Resource Directory, Emergency ----------
+
+export type CategoryType = "KNOWLEDGE" | "RESOURCE" | "FORUM" | "FUNDRAISING";
+
+export interface Category {
+  id: number;
+  type: CategoryType;
+  name: string;
+  slug: string | null;
+  description: string | null;
+  icon: string | null;
+  color: string | null;
+  sortOrder: number;
+}
+
+export interface ArticleSummary {
+  id: number;
+  title: string;
+  summary: string | null;
+  icon: string | null;
+  category: Category | null;
+}
+
+export interface ArticleDetail extends ArticleSummary {
+  body: string;
+  source: string | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type EmergencyLevel = "URGENT" | "SUPPORT";
+
+export interface Resource {
+  id: number;
+  name: string;
+  category: Category | null;
+  description: string | null;
+  address: string | null;
+  postalCode: string | null;
+  city: string | null;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
+  openingHours: string | null;
+  emergencyNumber: boolean;
+  emergencyLevel: EmergencyLevel | null;
+  sortOrder: number;
+}
+
+export interface ResourceCategoryCount {
+  id: number;
+  name: string;
+  slug: string | null;
+  icon: string | null;
+  color: string | null;
+  count: number;
+}
+
+export interface ResourceCategories {
+  total: number;
+  categories: ResourceCategoryCount[];
+}
+
+export interface EmergencyContact {
+  resourceId: number;
+  number: string;
+  title: string;
+  description: string | null;
+  level: EmergencyLevel;
+}
