@@ -1,5 +1,6 @@
 /**
- * AI chatbot (RAG): article embeddings in pgvector and the /api/v1/chat endpoint.
+ * AI chatbot (RAG): article embeddings in pgvector and the chat endpoint.
+ * Tables: vector_store.
  * Owner: Member 4.
  * Layout: controller/ dto/ model/ repository/ service/
  */

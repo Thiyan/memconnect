@@ -7,13 +7,25 @@ Spring Boot 3.5, Java 21, Maven, PostgreSQL + pgvector, Flyway. This is a course
 at.jku.memconnect
 ├── config/        Security, CORS, Swagger, JPA auditing
 ├── common/        BaseEntity, exceptions, GlobalExceptionHandler, HealthController
-└── <module>/      article, resource, auth, forum, profile, connection, chatbot, volunteer, gamification
+└── <module>/      see the module table below
     ├── controller/   @RestController, paths under /api/v1/<module>
     ├── dto/          Java records for requests/responses (never return entities)
     ├── model/        JPA entities, extend BaseEntity
     ├── repository/   Spring Data JPA interfaces
     └── service/      business logic, @Transactional
 ```
+
+## Modules and owners
+| Member | Modules (package `at.jku.memconnect.<module>`) |
+| --- | --- |
+| 1 Content | `category`, `article`, `resource`, `emergency` |
+| 2 Users + Community | `auth`, `forum` (+ owns `config/SecurityConfig.java`) |
+| 3 Profiles + Relationships | `profile`, `connection`, `notification` |
+| 4 Support + AI | `membuddy`, `chatbot`, `fundraising` |
+| 5 Volunteer + Gamification | `event`, `volunteer`, `gamification` |
+
+Each module's `package-info.java` lists its tables (all created in `V3__module_tables.sql`).
+Cross-module calls go through the other module's service (e.g. `NotificationService`, `PointsService`), never its repository.
 
 ## Rules
 - Work only inside your own module package. Shared changes (config/, common/) go in a separate PR.

@@ -57,14 +57,20 @@ The code is organised by feature. Each module has the usual layers inside it.
 src/main/java/at/jku/memconnect/
 ├── config/          Security, CORS, Swagger, JPA auditing
 ├── common/          BaseEntity, exceptions, global error handler, health endpoint
+├── category/        Shared categories (knowledge, resource, forum, fundraising)
 ├── article/         Knowledge Base
 ├── resource/        Resource Directory
-├── auth/            Users, registration, login, roles
-├── forum/           Posts and comments
-├── profile/         User profiles
+├── emergency/       Emergency contacts
+├── auth/            Registration, login, roles, password reset
+├── forum/           Discussions and replies
+├── profile/         User profiles, volunteering preferences
 ├── connection/      Relationship map
+├── notification/    In-app notifications
+├── membuddy/        MemBuddy live chat support
 ├── chatbot/         AI chatbot (RAG)
-├── volunteer/       Volunteer opportunities, sign-ups, hours
+├── fundraising/     Fundraising campaigns and approvals
+├── event/           Events and volunteers accepting them
+├── volunteer/       Support requests, tasks, verified hours
 └── gamification/    Points, badges, goals
 
 Inside each module:
