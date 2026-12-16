@@ -4,9 +4,10 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Dialog } from "../components/ui";
+import { Header, SidebarLayoutContext } from "./Layouts";
 import { config } from "../config/env";
 import { hasAccessToken, subscribeToSession } from "../services/api";
 import { useApiData } from "../hooks/useApiData";
@@ -46,15 +47,18 @@ export function MemberLayout({ children }: { children: ReactNode }) {
   const showSidebar = signedIn
     ? !accountPage
     : config.mode === "demo" && !leavePreview && (preview || enterPreview);
+  if (!showSidebar) return <div className="flex-1">{children}</div>;
+  // Member layout: one full-width header on top, the sidebar below it on the left.
   return (
-    <div
-      className={
-        showSidebar ? "flex flex-1 flex-col lg:flex-row lg:pl-4" : "flex-1"
-      }
-    >
-      {showSidebar && <MemberSidebar key={key} />}
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
+    <SidebarLayoutContext.Provider value={true}>
+      <div className="flex flex-1 flex-col">
+        <Header top />
+        <div className="flex flex-1 flex-col lg:flex-row">
+          <MemberSidebar key={key} />
+          <div className="min-w-0 flex-1">{children}</div>
+        </div>
+      </div>
+    </SidebarLayoutContext.Provider>
   );
 }
 
@@ -70,10 +74,8 @@ function MemberSidebar() {
   const inactive = item + " bg-[#315d70] text-white hover:bg-[#3e7082]";
   return (
     <aside className="shrink-0 bg-primary px-4 py-3 text-white lg:w-[250px] lg:py-8">
-      <div className="flex items-center justify-between lg:justify-center lg:mb-12">
-        <Link className="text-xl font-bold focus-visible:outline-white" to="/">
-          Navigation Bar
-        </Link>
+      <div className="flex items-center justify-between lg:hidden">
+        <span className="text-base font-bold">Menu</span>
         <button
           type="button"
           className="p-2 lg:hidden focus-visible:outline-white"
