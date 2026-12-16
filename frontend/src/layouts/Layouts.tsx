@@ -35,7 +35,24 @@ export function Header({ auth = false }: { auth?: boolean }) {
         className={`container-wide flex flex-wrap items-center justify-between gap-5 py-6 ${auth ? "md:min-h-[90px]" : "md:min-h-28"}`}
       >
         <Brand />
-        {auth ? (
+        {user && !auth ? (
+          // Signed in: members navigate with the sidebar, so the header shows only name and Log out.
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-bold text-navy px-2">
+              {user.fullName.split(" ")[0]}
+            </span>
+            <button
+              type="button"
+              className="btn py-2.5 px-7"
+              onClick={() => {
+                logout();
+                navigate("/");
+              }}
+            >
+              Log out
+            </button>
+          </div>
+        ) : auth ? (
           <Link className="small-link" to="/">
             Back to home
           </Link>
@@ -73,27 +90,9 @@ export function Header({ auth = false }: { auth?: boolean }) {
               >
                 Emergency
               </Link>
-              {user ? (
-                <>
-                  <span className="hidden sm:inline text-sm font-bold text-navy px-2">
-                    {user.fullName.split(" ")[0]}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn py-2.5 px-7"
-                    onClick={() => {
-                      logout();
-                      navigate("/");
-                    }}
-                  >
-                    Log out
-                  </button>
-                </>
-              ) : (
-                <Link className="btn py-2.5 px-7" to="/login">
-                  Sign in
-                </Link>
-              )}
+              <Link className="btn py-2.5 px-7" to="/login">
+                Sign in
+              </Link>
             </div>
           </>
         )}
