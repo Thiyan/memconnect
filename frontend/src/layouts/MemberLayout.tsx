@@ -23,7 +23,7 @@ const sidebar = [
 ];
 
 const previewEntries = ["/dashboard", "/events/create", "/membuddy"];
-const accountPages = ["/login", "/register", "/forgot-password"];
+const accountPages = ["/login", "/register", "/forgot-password", "/reset-password"];
 
 export function MemberLayout({ children }: { children: ReactNode }) {
   const { pathname, key } = useLocation();

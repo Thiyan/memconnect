@@ -1,4 +1,5 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthContext";
 import { ChevronDown, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { IconTile } from "../components/ui";
@@ -26,6 +27,8 @@ export function Brand({ small = false }: { small?: boolean }) {
   );
 }
 export function Header({ auth = false }: { auth?: boolean }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   return (
     <header className="bg-page border-b border-line">
       <div
@@ -70,9 +73,27 @@ export function Header({ auth = false }: { auth?: boolean }) {
               >
                 Emergency
               </Link>
-              <Link className="btn py-2.5 px-7" to="/login">
-                Sign in
-              </Link>
+              {user ? (
+                <>
+                  <span className="hidden sm:inline text-sm font-bold text-navy px-2">
+                    {user.fullName.split(" ")[0]}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn py-2.5 px-7"
+                    onClick={() => {
+                      logout();
+                      navigate("/");
+                    }}
+                  >
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <Link className="btn py-2.5 px-7" to="/login">
+                  Sign in
+                </Link>
+              )}
             </div>
           </>
         )}

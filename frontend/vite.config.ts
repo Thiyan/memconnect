@@ -13,6 +13,11 @@ export default defineConfig(({ mode }) => {
         "/api": {
           target: env.VITE_DEV_PROXY_TARGET || "http://localhost:8080",
           changeOrigin: true,
+          // Drop the browser's Origin header (http://localhost:5173) so the backend treats
+          // proxied calls as same-origin and its CORS list doesn't need localhost.
+          configure: (proxy) => {
+            proxy.on("proxyReq", (proxyReq) => proxyReq.removeHeader("origin"));
+          },
         },
       },
     },
