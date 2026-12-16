@@ -25,24 +25,11 @@ export function Brand({ small = false }: { small?: boolean }) {
     </Link>
   );
 }
-export function Header({
-  home = false,
-  auth = false,
-  resource = false,
-}: {
-  home?: boolean;
-  auth?: boolean;
-  resource?: boolean;
-}) {
+export function Header({ auth = false }: { auth?: boolean }) {
   return (
-    <header className={`${home ? "bg-page" : "bg-white"} border-b border-line`}>
-      {home && (
-        <div className="bg-navy text-center text-xs text-[#c0d8e1] py-3">
-          A community built on connection, care and support
-        </div>
-      )}
+    <header className="bg-page border-b border-line">
       <div
-        className={`container-wide flex flex-wrap items-center justify-between gap-5 py-6 ${home ? "md:min-h-28" : "md:min-h-[90px]"}`}
+        className={`container-wide flex flex-wrap items-center justify-between gap-5 py-6 ${auth ? "md:min-h-[90px]" : "md:min-h-28"}`}
       >
         <Brand />
         {auth ? (
@@ -55,15 +42,7 @@ export function Header({
               aria-label="Main navigation"
               className="flex flex-wrap gap-5 lg:gap-8 items-center text-sm font-bold"
             >
-              {(resource
-                ? [
-                    ["Home", "/"],
-                    ["Resource Directory", "/resources"],
-                    ["Community", "/forum"],
-                    ["Knowledge Base", "/knowledge"],
-                  ]
-                : navLinks
-              ).map(([label, path]) => (
+              {navLinks.map(([label, path]) => (
                 <NavLink
                   key={path}
                   to={path}

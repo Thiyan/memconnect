@@ -60,7 +60,7 @@ export default function Home() {
   const navigate = useNavigate();
   return (
     <>
-      <Header home />
+      <Header />
       <main>
         <section className="bg-mist">
           <div className="container-wide grid items-start gap-10 py-12 md:grid-cols-[1.15fr_1fr] md:min-h-[470px] md:pt-11">
