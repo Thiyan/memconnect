@@ -14,7 +14,7 @@ import lombok.Setter;
 
 /**
  * Shared lookup table (no audit columns, so it doesn't extend BaseEntity).
- * Added with the Forum; Member 1 adds the category endpoints.
+ * Used by the Knowledge Base, Resource Directory, Forum and Fundraising (see type).
  */
 @Entity
 @Table(name = "category")

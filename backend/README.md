@@ -92,6 +92,7 @@ The schema is defined by SQL files in `src/main/resources/db/migration/`. On sta
 | `V1__init.sql` | pgvector, `app_user`, `category`, `article`, `article_chunk`, `resource` |
 | `V2__audit_columns.sql` | `created_at` / `updated_at` for `app_user` and `resource` |
 | `V3__module_tables.sql` | Changes to V1 tables (user roles and registration fields, typed categories, resource categories) and new tables from the UI designs: `user_profile`, `volunteer_preference`, `password_reset_token`, `emergency_contact`, `post`, `comment`, `event`, `event_volunteer`, `support_request`, `volunteer_hours`, `badge`, `user_badge`, `membuddy_message`, `membuddy_reply`, `fundraising_campaign`, `notification`, `connection`, `points_entry`, `goal`, `vector_store` (chatbot embeddings), plus seed categories, emergency numbers and badges |
+| `V4__content_and_seed.sql` | Drops `emergency_contact` (emergency numbers are now resources), adds `opening_hours`, `is_emergency_number`, `emergency_level`, `sort_order` to `resource` and `sort_order` to `article`; seeds 3 Knowledge Base categories, 10 articles (summaries of alz.org pages) and Linz resources incl. emergency numbers 144, 133, 142 |
 
 - To change the schema, add a new file `V<next number>__<description>.sql`.
 - Never edit a migration that has already been merged; Flyway will refuse to start.
@@ -119,6 +120,23 @@ In Swagger UI, click **Authorize** and paste the token (without "Bearer").
 - **Roles:** CAREGIVER, VOLUNTEER, SPECIALIST, PATIENT (chosen at registration) and ADMIN.
 - **Public without a token:** reading categories, articles, resources, emergency contacts, forum and fundraising campaigns. Everything else needs a token.
 - **Admin account:** set `ADMIN_PASSWORD` (and optionally `ADMIN_EMAIL`, default `admin@memconnect.local`) and it is created on startup.
+
+## Content: Knowledge Base, Resource Directory, Emergency Contacts
+
+| Endpoint | Auth | Purpose |
+| --- | --- | --- |
+| `GET /api/v1/categories?type=KNOWLEDGE\|RESOURCE\|FORUM\|FUNDRAISING` | public | Categories with name, icon, colour, order |
+| `POST/PUT/DELETE /api/v1/categories[/{id}]` | admin | Manage categories (delete fails with 409 while in use) |
+| `GET /api/v1/articles?categoryId=&q=&page=0&size=10` | public | Knowledge topics in reading order; search title, summary and text |
+| `GET /api/v1/articles/{id}` | public | Full article with its source link |
+| `POST/PUT/DELETE /api/v1/articles[/{id}]` | admin | Manage articles |
+| `GET /api/v1/resources?categoryId=&q=&near=&sort=relevance\|name&page=0&size=12` | public | Directory search; `near` = city or start of a postal code |
+| `GET /api/v1/resources/categories` | public | Category chips with counts and the total |
+| `GET /api/v1/resources/{id}` | public | One resource |
+| `POST/PUT/DELETE /api/v1/resources[/{id}]` | admin | Manage resources (also emergency numbers) |
+| `GET /api/v1/emergency-contacts` | public | Emergency numbers (resources with `emergencyNumber: true`) in display order |
+
+Emergency numbers live in the Resource Directory (category Emergency, `emergencyNumber: true`, `emergencyLevel` URGENT = red button, SUPPORT = dark button). The Emergency Contacts page and the Emergency button read them from `/api/v1/emergency-contacts`, so there is one source of truth.
 
 ## Community Forum
 
