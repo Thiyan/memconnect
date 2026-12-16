@@ -195,6 +195,24 @@ Other users' notifications return 404. Modules create notifications with `Notifi
 
 Only verified hours count as "Verified Hours". `badgesEarned` on the dashboard is 0 until the Gamification module is added.
 
+## MemBuddy
+
+People share what is on their mind; volunteers, specialists and admins reply. Messages are private: only the author and helpers can read them, and helpers see the author's first name only.
+
+| Endpoint | Who | Purpose |
+| --- | --- | --- |
+| `GET /api/v1/membuddy/quick-messages` | token | Quick-message buttons |
+| `POST /api/v1/membuddy/messages` | token | Send (`content`); all volunteers get a notification. Returns the message and the crisis numbers |
+| `GET /api/v1/membuddy/messages/mine` | token | "Your messages" with replies and `crisisContacts` |
+| `GET /api/v1/membuddy/messages/{id}` | author or helper | One message with replies |
+| `PUT /api/v1/membuddy/messages/{id}` | author | Edit (only while open and before any reply) |
+| `DELETE /api/v1/membuddy/messages/{id}` | author | Delete |
+| `POST /api/v1/membuddy/messages/{id}/done` / `reopen` | author | "Mark done" / reopen |
+| `GET /api/v1/membuddy/requests` | volunteer, specialist, admin | Open messages, unanswered first |
+| `POST /api/v1/membuddy/messages/{id}/replies` | volunteer, specialist, admin | Reply; the author is notified |
+
+`crisisContacts` comes from the emergency numbers in the Resource Directory (144, 133, 142), so the screen can always show where to get urgent help.
+
 ## Community Forum
 
 | Endpoint | Auth | Purpose |
