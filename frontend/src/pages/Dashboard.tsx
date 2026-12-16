@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, ClipboardList, Calendar, Star, ChevronDown } from "lucide-react";
 import { Dialog, IconTile } from "../components/ui";
+import { Header } from "../layouts/Layouts";
 const stats = [
   {
     label: "VERIFIED HOURS",
@@ -77,6 +78,15 @@ const events = [
 ];
 
 export default function Dashboard() {
+  return (
+    <>
+      <Header />
+      <VolunteerOverview />
+    </>
+  );
+}
+
+function VolunteerOverview() {
   const [detail, setDetail] = useState<{
     title: string;
     description: string;
