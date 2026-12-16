@@ -1,3 +1,4 @@
+import { FieldError, useError } from "./Forms";
 import {
   useId,
   useState,
@@ -8,28 +9,55 @@ import {
 import { Search, X, type LucideIcon } from "lucide-react";
 
 export function Field({
+  icon: Icon,
+  helper,
   label,
   required,
   className = "",
   ...props
-}: InputHTMLAttributes<HTMLInputElement> & { label: string }) {
+}: InputHTMLAttributes<HTMLInputElement> & {
+  label: string;
+  helper?: string;
+  icon?: LucideIcon;
+}) {
   const id = useId();
+  const error = useError(props.name);
   return (
     <div>
       <label className="form-label" htmlFor={id}>
         {label}
         {required && <span className="text-danger"> *</span>}
       </label>
-      <input
-        id={id}
-        required={required}
-        className={`field ${className}`}
-        {...props}
-      />
+      <div className="relative">
+        {Icon && (
+          <Icon
+            aria-hidden="true"
+            size={17}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-primary"
+          />
+        )}
+        <input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          required={required}
+          className={`field ${className}`}
+          {...props}
+          aria-describedby={
+            error ? id + "-error" : helper ? id + "-help" : undefined
+          }
+        />
+      </div>{" "}
+      {helper && !error && (
+        <p id={id + "-help"} className="text-sm mt-1 text-muted">
+          {helper}
+        </p>
+      )}
+      <FieldError id={id + "-error"} message={error} />
     </div>
   );
 }
 export function TextArea({
+  defaultValue,
   label,
   name,
   placeholder,
@@ -38,11 +66,13 @@ export function TextArea({
 }: {
   label: string;
   name: string;
+  defaultValue?: string;
   placeholder: string;
   required?: boolean;
   className?: string;
 }) {
   const id = useId();
+  const error = useError(name);
   return (
     <div>
       <label htmlFor={id} className="form-label">
@@ -50,12 +80,16 @@ export function TextArea({
         {required && <span className="text-danger"> *</span>}
       </label>
       <textarea
+        defaultValue={defaultValue}
         id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? id + "-error" : undefined}
         className={`field min-h-24 resize-y ${className}`}
         name={name}
         placeholder={placeholder}
         required={required}
       />
+      <FieldError id={id + "-error"} message={error} />
     </div>
   );
 }
@@ -71,6 +105,7 @@ export function SelectField({
   required?: boolean;
 }) {
   const id = useId();
+  const error = useError(name);
   return (
     <div>
       <label htmlFor={id} className="form-label">
@@ -79,6 +114,8 @@ export function SelectField({
       </label>
       <select
         id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? id + "-error" : undefined}
         name={name}
         className="field"
         required={required}
@@ -91,6 +128,7 @@ export function SelectField({
           <option key={option}>{option}</option>
         ))}
       </select>
+      <FieldError id={id + "-error"} message={error} />
     </div>
   );
 }
@@ -203,6 +241,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
+      aria-label={title}
       onCancel={onClose}
       className="m-auto w-[min(92vw,640px)] rounded-2xl border border-line bg-white p-7 text-ink shadow-xl backdrop:bg-navy/35"
     >

@@ -40,10 +40,12 @@ export interface Discussion {
   own?: boolean;
   attachment?: string;
 }
+export const demoAuthor = "Alex Morgan";
 export const discussions: Discussion[] = [
   {
     id: 1,
-    author: "Alex Morgan",
+    author: demoAuthor,
+    own: true,
     time: "2 hours ago",
     category: forumCategories[0],
     title: "What are your tips for creating a daily care routine?",
