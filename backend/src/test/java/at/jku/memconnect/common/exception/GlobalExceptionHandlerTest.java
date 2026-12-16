@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -18,13 +19,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import at.jku.memconnect.config.CorsConfig;
+import at.jku.memconnect.config.JwtConfig;
 import at.jku.memconnect.config.SecurityConfig;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 
 @WebMvcTest(GlobalExceptionHandlerTest.DummyController.class)
-@Import({SecurityConfig.class, CorsConfig.class, GlobalExceptionHandler.class,
+@Import({SecurityConfig.class, CorsConfig.class, JwtConfig.class, GlobalExceptionHandler.class,
         GlobalExceptionHandlerTest.DummyController.class})
+@WithMockUser
 class GlobalExceptionHandlerTest {
 
     @Autowired
