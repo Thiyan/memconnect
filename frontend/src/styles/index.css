@@ -76,3 +76,31 @@
     @apply block text-sm font-bold mb-2;
   }
 }
+
+@layer components {
+  .validated [aria-invalid="true"],
+  .validated [aria-invalid="true"] .role-option {
+    @apply border-danger ring-1 ring-danger;
+  }
+  .validated .field {
+    @apply block;
+  }
+  .validated .form-label {
+    @apply text-[13px] mb-1.5;
+  }
+  .validated input[type="file"] {
+    @apply cursor-pointer py-3;
+  }
+  .validated input[type="checkbox"] {
+    @apply size-5 shrink-0 accent-primary;
+  }
+  .validated input[type="checkbox"][aria-invalid] {
+    @apply outline outline-danger;
+  }
+  .validated input[type="checkbox"]:focus-visible {
+    @apply outline-2 outline-primary;
+  }
+  .role-option {
+    @apply block text-center font-bold text-sm border border-line rounded py-3 cursor-pointer;
+  }
+}

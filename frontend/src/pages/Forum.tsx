@@ -1,13 +1,19 @@
-import { useState, type FormEvent } from "react";
+import { ValidatedForm } from "../components/Forms";
+import { useState } from "react";
 import { Header } from "../layouts/Layouts";
 import {
-  DemoNotice,
+  Dialog,
   Field,
   PageIntro,
   SearchBox,
   TextArea,
 } from "../components/ui";
-import { discussions, forumCategories, type Discussion } from "../data/demo";
+import {
+  demoAuthor,
+  discussions,
+  forumCategories,
+  type Discussion,
+} from "../data/demo";
 const dots = ["#29988b", "#8674ad", "#6086af", "#af8d48", "#d17b67"];
 
 function DiscussionCard({
@@ -24,13 +30,16 @@ function DiscussionCard({
   const [reply, setReply] = useState("");
   const [editing, setEditing] = useState(false);
   return (
-    <article className="rounded-2xl bg-white p-5 md:px-8">
-      <div className="flex items-center gap-4">
+    <article className="rounded-2xl bg-white p-5 md:px-8 [overflow-wrap:anywhere]">
+      <div className="flex flex-wrap items-center gap-4">
         <span className="rounded-full size-10 bg-mist text-primary flex items-center justify-center font-bold">
           {post.author[0]}
         </span>
         <div>
-          <h3 className="text-sm">{post.author}</h3>
+          <h3 className="text-sm">
+            {post.author}
+            {post.own && " (You)"}
+          </h3>
           <p className="text-sm text-muted">
             {post.time} · {post.category}
           </p>
@@ -50,11 +59,10 @@ function DiscussionCard({
         )}
       </div>
       {editing ? (
-        <form
+        <ValidatedForm
           className="space-y-3 mt-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const data = new FormData(e.currentTarget);
+          onValid={(form) => {
+            const data = new FormData(form);
             onEdit(
               post.id,
               String(data.get("title")),
@@ -69,15 +77,15 @@ function DiscussionCard({
             defaultValue={post.title}
             required
           />
-          <textarea
-            aria-label="Topic details"
+          <TextArea
+            label="Topic Details"
             name="details"
-            className="field"
+            placeholder="Write your question or share your experience..."
             defaultValue={post.details}
             required
           />
           <button className="btn">Save changes</button>
-        </form>
+        </ValidatedForm>
       ) : (
         <>
           <h3 className="text-xl mt-4">{post.title}</h3>
@@ -96,7 +104,7 @@ function DiscussionCard({
         </p>
       ))}
       <form
-        className="flex gap-4 md:gap-8 mt-3"
+        className="flex flex-col sm:flex-row gap-4 md:gap-8 mt-3"
         onSubmit={(e) => {
           e.preventDefault();
           if (reply.trim()) {
@@ -108,6 +116,7 @@ function DiscussionCard({
         <input
           className="field flex-1 border-primary py-3"
           aria-label="Reply"
+          placeholder="Write a reply..."
           value={reply}
           onChange={(e) => setReply(e.target.value)}
           required
@@ -121,15 +130,13 @@ export default function Forum() {
   const [posts, setPosts] = useState(discussions);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
-  const [notice, setNotice] = useState(false);
+  const [pending, setPending] = useState<number | null>(null);
   const visible = posts.filter(
     (p) =>
       (!category || p.category === category) &&
       (p.title + " " + p.details).toLowerCase().includes(query.toLowerCase()),
   );
-  function addPost(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
+  function addPost(form: HTMLFormElement) {
     const d = new FormData(form);
     const title = String(d.get("title")).trim(),
       details = String(d.get("details")).trim();
@@ -138,7 +145,7 @@ export default function Forum() {
     setPosts((p) => [
       {
         id: Date.now(),
-        author: "You",
+        author: demoAuthor,
         time: "Just now",
         category: category || "General Discussion",
         title,
@@ -153,7 +160,7 @@ export default function Forum() {
       ...p,
     ]);
     form.reset();
-    setNotice(true);
+
     setQuery("");
   }
   return (
@@ -172,11 +179,15 @@ export default function Forum() {
           onSearch={setQuery}
         />
         <div className="mt-4 grid md:grid-cols-[3fr_1fr] gap-7">
-          <form
-            onSubmit={addPost}
-            className="bg-white rounded-2xl p-6 space-y-4"
+          <ValidatedForm
+            onValid={addPost}
+            confirmation="Discussion posted in this preview only. No file was uploaded."
+            className="bg-white rounded-2xl p-5 space-y-3 min-w-0"
           >
-            <h2 className="text-xl">Start a Discussion or Question</h2>
+            <div className="flex flex-wrap justify-between">
+              <h2 className="text-xl">Start a Discussion or Question</h2>
+              <p className="text-sm text-muted">* Required fields</p>
+            </div>
             <Field
               label="Topic / Headline"
               name="title"
@@ -191,24 +202,22 @@ export default function Forum() {
               required
               className="border-primary"
             />
-            <div className="flex flex-wrap justify-between items-end gap-3">
-              <label className="text-xs text-muted">
-                Attachment (optional, local preview only)
-                <input
-                  type="file"
-                  name="attachment"
-                  className="block mt-1 text-xs max-w-full"
-                  accept="image/*,.pdf"
-                />
-              </label>
-              <button className="btn bg-navy w-full sm:w-64 py-2.5">
+            <Field
+              type="file"
+              name="attachment"
+              label="Attachment or image (optional)"
+              accept="image/*,.pdf"
+              className="border-primary"
+            />
+            <div className="flex flex-wrap justify-end gap-3">
+              <button className="btn-outline sm:w-32 py-2" type="reset">
+                Cancel
+              </button>
+              <button className="btn bg-navy sm:w-64 py-2">
                 Post Discussion
               </button>
             </div>
-            {notice && (
-              <DemoNotice>Discussion added to this preview only.</DemoNotice>
-            )}
-          </form>
+          </ValidatedForm>
           <aside className="bg-white rounded-2xl p-7">
             <h2 className="text-xl">Forum Categories</h2>
             <p className="text-sm text-muted mt-1">
@@ -261,7 +270,7 @@ export default function Forum() {
                   ),
                 )
               }
-              onDelete={(id) => setPosts((ps) => ps.filter((v) => v.id !== id))}
+              onDelete={setPending}
               onEdit={(id, title, details) =>
                 setPosts((ps) =>
                   ps.map((v) => (v.id === id ? { ...v, title, details } : v)),
@@ -283,6 +292,29 @@ export default function Forum() {
               Clear filters
             </button>
           </p>
+        )}
+        {pending !== null && (
+          <Dialog title="Delete this post?" onClose={() => setPending(null)}>
+            <p>
+              This will remove your discussion. This action cannot be undone.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-4 mt-8">
+              <button className="btn-outline" onClick={() => setPending(null)}>
+                Cancel
+              </button>
+              <button
+                className="btn bg-danger hover:bg-red-900"
+                onClick={() => {
+                  setPosts((ps) =>
+                    ps.filter((p) => p.id !== pending || !p.own),
+                  );
+                  setPending(null);
+                }}
+              >
+                Delete post
+              </button>
+            </div>
+          </Dialog>
         )}
       </main>
     </>

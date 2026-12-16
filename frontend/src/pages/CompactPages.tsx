@@ -1,6 +1,8 @@
+import { ValidatedForm } from "../components/Forms";
 import { useState, type FormEvent } from "react";
 import {
   Calendar,
+  MapPin,
   Phone,
   Cross,
   ShieldCheck,
@@ -16,7 +18,6 @@ import { CompactLayout } from "../layouts/Layouts";
 import { DemoNotice, Field, IconTile, TextArea } from "../components/ui";
 
 export function CreateEvent() {
-  const [notice, setNotice] = useState(false);
   return (
     <CompactLayout
       title="Create Event"
@@ -24,16 +25,11 @@ export function CreateEvent() {
       description="Share an upcoming event with MemConnect members."
       icon={Calendar}
     >
-      <form
-        className="card p-6 space-y-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setNotice(true);
-        }}
+      <ValidatedForm
+        className="card p-5 sm:px-6 space-y-3 [&_input:not([type=file])]:h-12"
+        confirmation="Event validated locally. Nothing was posted or uploaded."
       >
-        <p className="text-right text-xs text-muted">
-          * All fields are required
-        </p>
+        <p className="text-right text-xs text-muted">* Required fields</p>
         <Field
           label="Event title"
           name="title"
@@ -48,40 +44,55 @@ export function CreateEvent() {
           className="field-soft min-h-28"
           required
         />
-        <div className="grid gap-3 sm:grid-cols-[1fr_.8fr_1.2fr]">
+        <div className="grid gap-3 min-[700px]:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)_minmax(0,1.2fr)]">
           <Field
             label="Date"
             type="date"
             name="date"
-            className="field-soft"
+            icon={Calendar}
+            className="field-soft pl-9 pr-2"
             required
           />
           <Field
             label="Time"
             type="time"
             name="time"
-            className="field-soft"
+            icon={Clock}
+            className="field-soft pl-9 pr-1"
             required
           />
           <Field
             label="Location"
             name="location"
             placeholder="Enter location"
-            className="field-soft"
+            icon={MapPin}
+            className="field-soft pl-9"
             required
           />
         </div>
-        <div className="border-t border-line mt-8 pt-4 flex justify-end">
-          <button className="btn">
+        <Field
+          label="Contact information"
+          name="contact"
+          required
+          placeholder="Organizer email or phone number"
+          className="field-soft"
+        />
+        <Field
+          label="Attachment or image (optional)"
+          type="file"
+          name="attachment"
+          className="field-soft"
+          accept="image/*,.pdf"
+        />
+        <div className="border-t border-line mt-5 pt-4 flex flex-wrap justify-end gap-3">
+          <button className="btn-outline bg-page sm:w-33" type="reset">
+            Cancel
+          </button>
+          <button className="btn sm:w-33">
             <Send size={17} /> Post
           </button>
         </div>
-        {notice && (
-          <DemoNotice>
-            Event validated in preview. It has not been published or sent.
-          </DemoNotice>
-        )}
-      </form>
+      </ValidatedForm>
     </CompactLayout>
   );
 }

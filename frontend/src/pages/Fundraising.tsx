@@ -1,13 +1,8 @@
+import { ValidatedForm } from "../components/Forms";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "../layouts/Layouts";
-import {
-  DemoNotice,
-  Dialog,
-  Field,
-  SelectField,
-  TextArea,
-} from "../components/ui";
+import { Dialog, Field, SelectField, TextArea } from "../components/ui";
 import { campaigns } from "../data/demo";
 const euro = (amount: number) => "€" + amount.toLocaleString("en-US");
 export function Fundraising() {
@@ -131,23 +126,20 @@ export function Fundraising() {
   );
 }
 export function RequestFund() {
-  const [notice, setNotice] = useState(false);
   return (
     <>
       <Header auth />
       <main className="px-5 py-10">
-        <section className="card rounded-2xl mx-auto max-w-[930px] p-8 md:p-14">
+        <section className="card rounded-2xl mx-auto max-w-[930px] p-5 md:px-15 md:py-6">
           <h1 className="text-3xl text-center">Request a Fund</h1>
-          <p className="text-muted text-sm text-center mt-3 mb-9">
+          <p className="text-muted text-sm text-center mt-3 mb-2">
             Tell us about your campaign. Approved campaigns will be displayed in
             the directory.
           </p>
-          <form
-            className="grid gap-6 sm:grid-cols-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              setNotice(true);
-            }}
+          <p className="text-sm text-muted mb-3">* Required fields</p>
+          <ValidatedForm
+            className="grid gap-y-5 gap-x-10 sm:grid-cols-2 [&_.field]:py-3"
+            confirmation="Request validated locally. Nothing was submitted for review or uploaded."
           >
             <div className="sm:col-span-2">
               <Field
@@ -195,7 +187,7 @@ export function RequestFund() {
             </div>
             <div className="sm:col-span-2">
               <Field
-                label="Supporting image / campaign link"
+                label="Supporting image / campaign link (optional)"
                 name="link"
                 type="url"
                 placeholder="Paste a link or add an image later"
@@ -203,28 +195,20 @@ export function RequestFund() {
               <label className="block text-xs text-muted mt-3">
                 Optional image
                 <input
-                  className="block mt-2 text-sm"
+                  className="block mt-2 text-sm max-w-full"
                   name="image"
                   type="file"
                   accept="image/*"
                 />
               </label>
             </div>
-            <div className="sm:col-span-2 flex justify-end gap-3 mt-4">
+            <div className="sm:col-span-2 flex flex-wrap justify-end gap-3 mt-4">
               <Link className="btn-outline px-10" to="/fundraising">
                 Cancel
               </Link>
               <button className="btn">Submit request</button>
             </div>
-            {notice && (
-              <div className="sm:col-span-2">
-                <DemoNotice>
-                  Request validated. It has not been submitted to the backend or
-                  approved.
-                </DemoNotice>
-              </div>
-            )}
-          </form>
+          </ValidatedForm>
         </section>
       </main>
     </>
