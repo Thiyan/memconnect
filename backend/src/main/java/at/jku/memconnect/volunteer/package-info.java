@@ -1,5 +1,6 @@
 /**
- * Volunteer coordination: opportunities, sign-ups, hours.
+ * Volunteer dashboard: support requests, tasks, verified hours.
+ * Tables: support_request, volunteer_hours.
  * Owner: Member 5.
  * Layout: controller/ dto/ model/ repository/ service/
  */
