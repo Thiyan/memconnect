@@ -229,3 +229,55 @@ export interface VolunteerHours {
   verifiedAt: string | null;
   createdAt: string;
 }
+
+// ---------- MemBuddy and notifications ----------
+
+export interface Person {
+  id: number;
+  firstName: string;
+  initial: string;
+  role: Role;
+}
+
+export interface MembuddyReply {
+  id: number;
+  responder: Person;
+  content: string;
+  createdAt: string;
+}
+
+export interface MembuddyMessage {
+  id: number;
+  content: string;
+  status: "OPEN" | "DONE";
+  author: Person;
+  replies: MembuddyReply[];
+  replyCount: number;
+  createdAt: string;
+  updatedAt: string;
+  canEdit: boolean;
+  canDelete: boolean;
+  canMarkDone: boolean;
+  canReply: boolean;
+}
+
+export interface MyMessages {
+  count: number;
+  messages: MembuddyMessage[];
+  crisisContacts: EmergencyContact[];
+}
+
+export interface SentMessage {
+  message: MembuddyMessage;
+  crisisContacts: EmergencyContact[];
+}
+
+export interface AppNotification {
+  id: number;
+  type: string;
+  title: string;
+  link: string | null;
+  read: boolean;
+  readAt: string | null;
+  createdAt: string;
+}

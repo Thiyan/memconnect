@@ -9,7 +9,10 @@ import { Menu, X } from "lucide-react";
 import { Dialog } from "../components/ui";
 import { config } from "../config/env";
 import { hasAccessToken, subscribeToSession } from "../services/api";
+import { useApiData } from "../hooks/useApiData";
+import { getUnreadCount } from "../services/membuddy";
 
+const live = config.mode === "api";
 const sidebar = [
   ["Community Forum", "/forum"],
   ["Resource directory", "/resources"],
@@ -18,8 +21,9 @@ const sidebar = [
   ["Create Events", "/events/create"],
   ["Fundraising Hub", "/fundraising"],
   ["Fundraising Approvals", ""],
-  ["MemBuddy Request", "/membuddy"],
-  ["MemBuddy Notification", ""],
+  // api mode: helpers answer messages on /membuddy/requests; notifications have their own page
+  ["MemBuddy Request", live ? "/membuddy/requests" : "/membuddy"],
+  ["MemBuddy Notification", live ? "/notifications" : ""],
 ];
 
 const previewEntries = ["/dashboard", "/events/create", "/membuddy"];
@@ -57,6 +61,10 @@ export function MemberLayout({ children }: { children: ReactNode }) {
 function MemberSidebar() {
   const [expanded, setExpanded] = useState(false);
   const [unavailable, setUnavailable] = useState("");
+  const signedIn = useSyncExternalStore(subscribeToSession, hasAccessToken);
+  const { pathname } = useLocation();
+  // Unread notifications, refreshed on each page change (api mode, signed in).
+  const unread = useApiData(live && signedIn ? getUnreadCount : null, [pathname, signedIn]);
   const item =
     "block w-full rounded-lg px-4 py-3.5 text-center text-sm font-bold focus-visible:outline-white";
   const inactive = item + " bg-[#315d70] text-white hover:bg-[#3e7082]";
@@ -95,6 +103,7 @@ function MemberSidebar() {
               }
             >
               {label}
+              {path === "/notifications" && !!unread.data && ` (${unread.data})`}
             </NavLink>
           ) : (
             <button
