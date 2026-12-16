@@ -24,7 +24,8 @@ at.jku.memconnect
 | 4 Support + AI | `membuddy`, `chatbot`, `fundraising` |
 | 5 Volunteer + Gamification | `event`, `volunteer`, `gamification` |
 
-Each module's `package-info.java` lists its tables (all created in `V3__module_tables.sql`).
+Each module's `package-info.java` lists its tables (created in `V3__module_tables.sql`, changed in later migrations).
+Categories: other modules use `CategoryService.require(id, CategoryType.X)` to validate a category id.
 Cross-module calls go through the other module's service (e.g. `NotificationService`, `PointsService`), never its repository.
 
 ## Rules
