@@ -6,7 +6,7 @@ import {
   UserRound,
   Scale,
 } from "lucide-react";
-import { Header, Footer } from "../layouts/Layouts";
+import { Header } from "../layouts/Layouts";
 import { IconTile, SearchBox } from "../components/ui";
 import hero from "../assets/home-hero.webp";
 
@@ -199,7 +199,6 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <Footer />
     </>
   );
 }
