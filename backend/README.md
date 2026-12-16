@@ -138,6 +138,22 @@ In Swagger UI, click **Authorize** and paste the token (without "Bearer").
 
 Emergency numbers live in the Resource Directory (category Emergency, `emergencyNumber: true`, `emergencyLevel` URGENT = red button, SUPPORT = dark button). The Emergency Contacts page and the Emergency button read them from `/api/v1/emergency-contacts`, so there is one source of truth.
 
+## Profiles and notifications
+
+| Endpoint | Auth | Purpose |
+| --- | --- | --- |
+| `GET /api/v1/profile/me` | token | Your account, profile and volunteering preferences |
+| `PUT /api/v1/profile/me` | token | Edit name, phone, address, postal code, city, language, bio, avatar link |
+| `PUT /api/v1/profile/me/volunteer-preferences` | volunteer | Edit availability, weekly hours, preferred days |
+| `GET /api/v1/profiles/{userId}` | token | Another member's public profile (name, role, city, bio; no contact details) |
+| `GET /api/v1/notifications?unreadOnly=false&page=0&size=20` | token | Your notifications, newest first |
+| `GET /api/v1/notifications/unread-count` | token | Unread count for the bell badge |
+| `POST /api/v1/notifications/{id}/read` | token | Mark one as read |
+| `POST /api/v1/notifications/read-all` | token | Mark all as read |
+| `DELETE /api/v1/notifications/{id}` | token | Delete one |
+
+Other users' notifications return 404. Modules create notifications with `NotificationService.notify(...)`.
+
 ## Community Forum
 
 | Endpoint | Auth | Purpose |
