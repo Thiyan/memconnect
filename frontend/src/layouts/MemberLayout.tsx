@@ -58,9 +58,10 @@ function MemberSidebar() {
   const [expanded, setExpanded] = useState(false);
   const [unavailable, setUnavailable] = useState("");
   const item =
-    "block w-full rounded-lg bg-[#2c5364] px-4 py-3.5 text-center text-sm font-bold text-[#d3e2e8] hover:bg-primary focus-visible:outline-white";
+    "block w-full rounded-lg px-4 py-3.5 text-center text-sm font-bold focus-visible:outline-white";
+  const inactive = item + " bg-[#315d70] text-white hover:bg-[#3e7082]";
   return (
-    <aside className="shrink-0 bg-navy px-4 py-3 text-white lg:w-[250px] lg:py-8">
+    <aside className="shrink-0 bg-primary px-4 py-3 text-white lg:w-[250px] lg:py-8">
       <div className="flex items-center justify-between lg:justify-center lg:mb-12">
         <Link className="text-xl font-bold focus-visible:outline-white" to="/">
           Navigation Bar
@@ -89,9 +90,8 @@ function MemberSidebar() {
             <NavLink
               key={label}
               to={path}
-              className={
-                item +
-                " aria-[current=page]:text-white aria-[current=page]:ring-1 aria-[current=page]:ring-white/50"
+              className={({ isActive }) =>
+                isActive ? item + " bg-mist text-navy" : inactive
               }
             >
               {label}
@@ -99,7 +99,7 @@ function MemberSidebar() {
           ) : (
             <button
               key={label}
-              className={item}
+              className={inactive}
               type="button"
               onClick={() => setUnavailable(label)}
             >
