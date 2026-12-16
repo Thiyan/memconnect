@@ -45,8 +45,8 @@ public class SupportRequestService {
     @Transactional(readOnly = true)
     public PageResponse<SupportRequestResponse> listOpen(int page, int size) {
         requireVolunteerOrAdmin();
-        Page<SupportRequest> result = repository.findByStatus(SupportRequestStatus.OPEN,
-                pageable(page, size, Sort.by(Sort.Order.asc("neededAt").nullsLast(), Sort.Order.asc("createdAt"))));
+        Page<SupportRequest> result = repository.findByStatusSoonestFirst(SupportRequestStatus.OPEN,
+                pageable(page, size, Sort.unsorted()));
         return toPage(result);
     }
 
@@ -61,9 +61,9 @@ public class SupportRequestService {
     /** "Local Volunteer Tasks": requests I accepted (assigned or completed). */
     @Transactional(readOnly = true)
     public PageResponse<SupportRequestResponse> listMyTasks(int page, int size) {
-        Page<SupportRequest> result = repository.findByVolunteerIdAndStatusIn(currentUser.id(),
+        Page<SupportRequest> result = repository.findTasksOfVolunteer(currentUser.id(),
                 EnumSet.of(SupportRequestStatus.ASSIGNED, SupportRequestStatus.COMPLETED),
-                pageable(page, size, Sort.by(Sort.Order.asc("status"), Sort.Order.asc("neededAt").nullsLast())));
+                pageable(page, size, Sort.unsorted()));
         return toPage(result);
     }
 
