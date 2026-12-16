@@ -37,7 +37,8 @@ export function clearAccessToken() {
 }
 
 // An empty base URL means "same origin" (the Vite dev proxy forwards /api to the backend).
-export const api = axios.create({ baseURL: config.apiBaseUrl, timeout: 30000 });
+// 70 s timeout: the free Render backend sleeps when idle and needs about a minute to wake up.
+export const api = axios.create({ baseURL: config.apiBaseUrl, timeout: 70000 });
 api.interceptors.request.use((request) => {
   if (config.mode !== "api") {
     throw new Error("Spring Boot API is not configured.");

@@ -1,8 +1,39 @@
 import { ValidatedForm, FieldError, useError } from "../components/Forms";
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Brand, Header } from "../layouts/Layouts";
-import { DemoNotice, Field, TextArea } from "../components/ui";
+import { DemoNotice, Field, SelectField, TextArea } from "../components/ui";
+import { useAuth } from "../auth/AuthContext";
+import { config } from "../config/env";
+import { endpoints } from "../config/endpoints";
+import { api } from "../services/api";
+import type { AuthResponse, Role, User } from "../types/api";
+
+const roleValues: Record<string, Role> = {
+  Caregiver: "CAREGIVER",
+  Volunteer: "VOLUNTEER",
+  Specialist: "SPECIALIST",
+  Patient: "PATIENT",
+};
+const availabilityValues: Record<string, string> = {
+  Weekdays: "WEEKDAYS",
+  Weekends: "WEEKENDS",
+  Evenings: "EVENINGS",
+  Flexible: "FLEXIBLE",
+};
+const languageCodes: Record<string, string> = { english: "en", german: "de", deutsch: "de" };
+
+/** Backend calls only in api mode; demo mode keeps the original preview behaviour. */
+const live = config.mode === "api";
+
+/** Where to go after signing in: volunteers to their dashboard, everyone else home. */
+function homeFor(user: User) {
+  return user.role === "VOLUNTEER" ? "/dashboard" : "/";
+}
+function text(data: FormData, name: string) {
+  const value = String(data.get(name) ?? "").trim();
+  return value || undefined;
+}
 
 function AuthCard({
   title,
@@ -31,6 +62,8 @@ function AuthCard({
   );
 }
 export function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
   return (
     <AuthCard
       title="Welcome back"
@@ -41,7 +74,15 @@ export function Login() {
       </h2>
       <ValidatedForm
         className="space-y-3"
-        notice="Sign-in is unavailable. No credentials were sent."
+        notice={live ? undefined : "Sign-in is unavailable. No credentials were sent."}
+        onSubmit={live ? async (form) => {
+          const data = new FormData(form);
+          const user = await login(
+            String(data.get("email")).trim(),
+            String(data.get("password")),
+          );
+          navigate(homeFor(user));
+        } : undefined}
       >
         <p className="text-sm text-muted">* Required fields</p>
         <Field
@@ -129,6 +170,8 @@ function Consent({ name, children }: { name: string; children: ReactNode }) {
 }
 export function Register() {
   const [role, setRole] = useState("");
+  const { startSession } = useAuth();
+  const navigate = useNavigate();
   return (
     <AuthCard
       title="Create your account"
@@ -137,7 +180,40 @@ export function Register() {
     >
       <ValidatedForm
         className="space-y-4"
-        confirmation="Registration validated. No account was created or data sent."
+        confirmation={live ? undefined : "Registration validated. No account was created or data sent."}
+        fieldMap={{
+          fullName: "name",
+          preferredLanguage: "language",
+          availabilityType: "availability",
+          preferredDays: "preferences",
+          passwordConfirmed: "confirmPassword",
+          roleAllowed: "role",
+          termsAccepted: "terms",
+          privacyAccepted: "privacy",
+        }}
+        onSubmit={live ? async (form) => {
+          const data = new FormData(form);
+          const language = text(data, "language");
+          const res = await api.post<AuthResponse>(endpoints.auth.register, {
+            fullName: text(data, "name"),
+            email: text(data, "email"),
+            phone: text(data, "phone"),
+            address: text(data, "address"),
+            postalCode: text(data, "postalCode"),
+            preferredLanguage: language
+              ? (languageCodes[language.toLowerCase()] ?? language.slice(0, 10))
+              : undefined,
+            role: roleValues[String(data.get("role"))],
+            password: data.get("password"),
+            confirmPassword: data.get("confirmPassword"),
+            availabilityType: availabilityValues[String(data.get("availability") ?? "")],
+            weeklyHours: text(data, "weeklyHours"),
+            preferredDays: text(data, "preferences"),
+            acceptTerms: data.get("terms") !== null,
+            acceptPrivacy: data.get("privacy") !== null,
+          });
+          navigate(homeFor(startSession(res.data)));
+        } : undefined}
       >
         <h2 className="rounded-lg border border-line bg-[#edf2f4] text-center p-2 text-xl mb-5 sm:-mx-5">
           Personal Details
@@ -209,10 +285,10 @@ export function Register() {
             Complete this section only if registering as a Volunteer.
           </p>
           <div className="grid gap-6 md:grid-cols-2">
-            <Field
+            <SelectField
               label="Availability type (optional)"
               name="availability"
-              placeholder="Select availability"
+              options={Object.keys(availabilityValues)}
             />
             <Field
               label="Weekly hours (optional)"
@@ -275,7 +351,11 @@ export function ForgotPassword() {
               <p className="text-sm">
                 Check your inbox and spam folder for the instructions.
               </p>
-              <DemoNotice>Demo preview only. No email was sent.</DemoNotice>
+              <DemoNotice>
+                {config.mode === "demo"
+                  ? "Demo preview only. No email was sent."
+                  : "Prototype: no email is sent yet. An admin can find the reset link in the server log."}
+              </DemoNotice>
             </div>
           ) : (
             <>
@@ -284,7 +364,13 @@ export function ForgotPassword() {
               </p>
               <ValidatedForm
                 className="space-y-5"
-                onValid={() => setComplete(true)}
+                onValid={live ? undefined : () => setComplete(true)}
+                onSubmit={live ? async (form) => {
+                  await api.post(endpoints.auth.forgotPassword, {
+                    email: String(new FormData(form).get("email")).trim(),
+                  });
+                  setComplete(true);
+                } : undefined}
               >
                 <Field
                   label="Email address"
@@ -304,6 +390,80 @@ export function ForgotPassword() {
             to="/login"
           >
             Back to log in
+          </Link>
+        </section>
+      </div>
+    </main>
+  );
+}
+
+/** Opened from the reset link: /reset-password?token=... */
+export function ResetPassword() {
+  const [params] = useSearchParams();
+  const token = params.get("token") ?? "";
+  const [complete, setComplete] = useState(false);
+  return (
+    <main className="min-h-screen bg-mist py-6">
+      <div className="mx-auto max-w-[720px] px-5 sm:px-10">
+        <Brand />
+        <section className="card mt-7 px-6 sm:px-12 pt-10 pb-9 rounded-xl">
+          <h1 className="text-center text-[30px]">
+            {complete ? "Password changed" : "Choose a new password"}
+          </h1>
+          {complete ? (
+            <p role="status" className="text-center text-muted mt-4 mb-8">
+              Your password has been changed. You can now log in.
+            </p>
+          ) : !token ? (
+            <p role="alert" className="text-center text-danger mt-4 mb-8">
+              This reset link is incomplete. Please request a new one.
+            </p>
+          ) : (
+            <>
+              <p className="text-muted text-center mt-2 mb-8">
+                Enter a new password for your MemConnect account.
+              </p>
+              <ValidatedForm
+                className="space-y-5"
+                fieldMap={{ newPassword: "password", passwordConfirmed: "confirmPassword" }}
+                onSubmit={async (form) => {
+                  const data = new FormData(form);
+                  await api.post(endpoints.auth.resetPassword, {
+                    token,
+                    newPassword: data.get("password"),
+                    confirmPassword: data.get("confirmPassword"),
+                  });
+                  setComplete(true);
+                }}
+              >
+                <Field
+                  label="New password"
+                  type="password"
+                  name="password"
+                  minLength={8}
+                  placeholder="Create a password"
+                  helper="Use at least 8 characters."
+                  required
+                  autoComplete="new-password"
+                />
+                <Field
+                  label="Confirm password"
+                  type="password"
+                  name="confirmPassword"
+                  placeholder="Repeat your password"
+                  helper="Both passwords must match."
+                  required
+                  autoComplete="new-password"
+                />
+                <button className="btn w-full">Change password</button>
+              </ValidatedForm>
+            </>
+          )}
+          <Link
+            className={(complete || !token ? "btn" : "btn-outline") + " w-full mt-3"}
+            to={complete ? "/login" : !token ? "/forgot-password" : "/login"}
+          >
+            {!complete && !token ? "Request a new link" : "Back to log in"}
           </Link>
         </section>
       </div>

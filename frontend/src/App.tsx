@@ -3,7 +3,7 @@ import { Link, Route, Routes, useLocation } from "react-router-dom";
 import Home from "./pages/Home";
 import { Knowledge, Resources } from "./pages/Directories";
 import Forum from "./pages/Forum";
-import { Login, Register, ForgotPassword } from "./pages/Auth";
+import { Login, Register, ForgotPassword, ResetPassword } from "./pages/Auth";
 import { CreateEvent, Emergency, Membuddy } from "./pages/CompactPages";
 import { Fundraising, RequestFund } from "./pages/Fundraising";
 import Dashboard from "./pages/Dashboard";
@@ -26,6 +26,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/events/create" element={<CreateEvent />} />
           <Route path="/emergency" element={<Emergency />} />
