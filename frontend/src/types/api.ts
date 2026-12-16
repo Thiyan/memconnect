@@ -112,3 +112,52 @@ export interface EmergencyContact {
   description: string | null;
   level: EmergencyLevel;
 }
+
+// ---------- Community Forum ----------
+
+export interface Author {
+  id: number;
+  name: string;
+  initial: string;
+}
+
+export interface ForumCategory {
+  id: number;
+  name: string;
+  slug: string | null;
+  color: string | null;
+  postCount: number;
+}
+
+export interface CategorySummary {
+  id: number;
+  name: string;
+  color: string | null;
+}
+
+export interface ForumComment {
+  id: number;
+  postId: number;
+  author: Author;
+  body: string;
+  createdAt: string;
+  canDelete: boolean;
+}
+
+export interface PostSummary {
+  id: number;
+  title: string;
+  body: string;
+  category: CategorySummary | null;
+  author: Author;
+  attachmentUrl: string | null;
+  replyCount: number;
+  createdAt: string;
+  updatedAt: string;
+  canEdit: boolean;
+  canDelete: boolean;
+}
+
+export interface PostDetail extends Omit<PostSummary, "replyCount"> {
+  comments: ForumComment[];
+}
