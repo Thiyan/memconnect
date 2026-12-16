@@ -20,7 +20,7 @@ Course project for **Web Engineering 2026w**, JKU Linz.
 ## Tech stack
 
 - **Frontend:** React + TypeScript (Vite)
-- **Backend:** Java 21, Spring Boot 3 (REST API under `/api/v1`)
+- **Backend:** Java 21, Spring Boot 3 (REST API under `/api/v1`). See the [backend README](backend/README.md)
 - **Database:** PostgreSQL 16 with pgvector, schema managed by Flyway
 - **DevOps:** Docker, GitHub Actions, Azure
 
@@ -29,7 +29,7 @@ Course project for **Web Engineering 2026w**, JKU Linz.
 ```
 memconnect/
 ├── frontend/   React app
-├── backend/    Spring Boot API
+├── backend/    Spring Boot API (see backend/README.md)
 ├── infra/      docker-compose for local development
 ├── docs/       web model, mock-ups, architecture, screenshots, AI usage log
 └── .github/    CI workflows, issue and pull request templates
@@ -58,7 +58,9 @@ cd backend && mvn spring-boot:run
 cd frontend && npm install && npm run dev
 ```
 
-Frontend: http://localhost:5173 (API calls are proxied to port 8080).
+Frontend: http://localhost:5173 (API calls are proxied to port 8080) · Swagger UI: http://localhost:8080/swagger-ui.html
+
+Backend details (configuration, tests, structure, database migrations): [backend/README.md](backend/README.md).
 
 Copy `.env.example` to `.env` for local settings. Never commit real secrets; CI and deployment read them from GitHub repository secrets.
 
