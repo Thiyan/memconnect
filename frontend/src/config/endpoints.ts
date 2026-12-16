@@ -36,6 +36,13 @@ export const endpoints = {
     read: (id: number) => `/api/v1/notifications/${id}/read`,
     readAll: "/api/v1/notifications/read-all",
   },
+  categories: "/api/v1/categories",
+  fundraising: {
+    campaigns: "/api/v1/fundraising/campaigns",
+    campaign: (id: number) => `/api/v1/fundraising/campaigns/${id}`,
+    mine: "/api/v1/fundraising/my-campaigns",
+    review: "/api/v1/fundraising/review",
+  },
   forum: {
     categories: "/api/v1/forum/categories",
     posts: "/api/v1/forum/posts",
