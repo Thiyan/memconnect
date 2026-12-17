@@ -1,0 +1,22 @@
+# Exported from Render on 2026-12-17T11:33:47Z
+version: "1"
+projects:
+- name: memconnect
+  environments:
+  - name: Production
+    services:
+    - type: web
+      name: memconnect-app
+      runtime: static
+      repo: https://github.com/Thiyan/memconnect
+      envVars:
+      - key: VITE_APP_MODE
+        sync: false
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: NODE_VERSION
+        sync: false
+      buildCommand: npm ci && npm run build
+      staticPublishPath: dist
+      autoDeployTrigger: "off"
+      rootDir: frontend/
