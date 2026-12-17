@@ -144,6 +144,20 @@ export function Footer() {
           </Link>
         </div>
       </div>
+      <div className="container-main mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-5 text-xs text-[#b9d1db]">
+        <p>© 2026 MemConnect · Student project, JKU Linz · Not medical advice</p>
+        <nav aria-label="Legal" className="flex gap-5">
+          <Link className="text-[#c4d9e0] hover:text-white" to="/impressum">
+            Impressum
+          </Link>
+          <Link className="text-[#c4d9e0] hover:text-white" to="/privacy">
+            Privacy Policy
+          </Link>
+          <Link className="text-[#c4d9e0] hover:text-white" to="/terms">
+            Terms of Use
+          </Link>
+        </nav>
+      </div>
     </footer>
   );
 }
