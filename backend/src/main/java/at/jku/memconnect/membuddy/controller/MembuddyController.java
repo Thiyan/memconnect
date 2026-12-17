@@ -84,13 +84,19 @@ public class MembuddyController {
         return service.setStatus(id, MessageStatus.OPEN);
     }
 
-    @Operation(summary = "Open messages to answer, unanswered first (volunteers, specialists, admins)")
+    @Operation(summary = "Open messages you haven't joined yet, unanswered first (volunteers, specialists, admins)")
     @GetMapping("/requests")
     public List<MessageResponse> openRequests() {
         return service.openRequests();
     }
 
-    @Operation(summary = "Reply to a message (volunteers, specialists, admins)")
+    @Operation(summary = "Conversations you took part in, open or done (volunteers, specialists, admins)")
+    @GetMapping("/conversations")
+    public List<MessageResponse> myConversations() {
+        return service.myConversations();
+    }
+
+    @Operation(summary = "Reply in a conversation (the author, or volunteers, specialists, admins)")
     @PostMapping("/messages/{id}/replies")
     @ResponseStatus(HttpStatus.CREATED)
     public ReplyResponse reply(@PathVariable Long id, @Valid @RequestBody ReplyRequest request) {

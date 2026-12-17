@@ -38,6 +38,12 @@ export async function getOpenRequests() {
   return (await api.get<MembuddyMessage[]>(endpoints.membuddy.requests)).data;
 }
 
+/** Conversations the helper took part in, open or done. */
+export async function getMyConversations() {
+  return (await api.get<MembuddyMessage[]>(endpoints.membuddy.conversations)).data;
+}
+
+/** The author or a helper adds to the conversation. */
 export async function replyToMessage(id: number, content: string) {
   return (await api.post<MembuddyReply>(`${endpoints.membuddy.message(id)}/replies`, { content })).data;
 }
