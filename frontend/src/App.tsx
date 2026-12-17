@@ -8,6 +8,7 @@ import { CreateEvent, Emergency, Membuddy } from "./pages/CompactPages";
 import { Fundraising, FundraisingApprovals, RequestFund } from "./pages/Fundraising";
 import Dashboard from "./pages/Dashboard";
 import { MembuddyRequests, Notifications } from "./pages/Membuddy";
+import { Impressum, Privacy, Terms } from "./pages/Legal";
 import { config } from "./config/env";
 import { Footer } from "./layouts/Layouts";
 import { MemberLayout } from "./layouts/MemberLayout";
@@ -41,6 +42,9 @@ export default function App() {
           <Route path="/fundraising" element={<Fundraising />} />
           <Route path="/fundraising/request" element={<RequestFund />} />
           <Route path="/fundraising/approvals" element={<FundraisingApprovals />} />
+          <Route path="/impressum" element={<Impressum />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route
             path="*"
             element={
