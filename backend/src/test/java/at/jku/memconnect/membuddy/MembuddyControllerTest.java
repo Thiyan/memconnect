@@ -123,6 +123,66 @@ class MembuddyControllerTest {
     }
 
     @Test
+    void conversationContinuesAndHistoryStaysWithParticipants() throws Exception {
+        Registered alex = TestUsers.register(mockMvc, objectMapper, "CAREGIVER");
+        Registered sam = TestUsers.register(mockMvc, objectMapper, "VOLUNTEER");
+        Registered kim = TestUsers.register(mockMvc, objectMapper, "VOLUNTEER");
+        Registered doc = TestUsers.register(mockMvc, objectMapper, "SPECIALIST");
+        long id = id(send(alex, "I need help").andExpect(status().isCreated()), "/message/id");
+
+        // specialists are told about new messages too
+        mockMvc.perform(auth(get("/api/v1/notifications"), doc))
+                .andExpect(jsonPath("$.content[*].type", hasItem("MEMBUDDY_MESSAGE")));
+
+        // the author's own follow-up doesn't block editing; a helper's reply does
+        mockMvc.perform(auth(post("/api/v1/membuddy/messages/" + id + "/replies"), alex)
+                        .content(json(Map.of("content", "It's about my mother"))))
+                .andExpect(status().isCreated());
+        mockMvc.perform(auth(get("/api/v1/membuddy/messages/mine"), alex))
+                .andExpect(jsonPath("$.messages[0].canEdit").value(true))
+                .andExpect(jsonPath("$.messages[0].canReply").value(true));
+
+        mockMvc.perform(auth(post("/api/v1/membuddy/messages/" + id + "/replies"), sam)
+                        .content(json(Map.of("content", "I'm here, tell me more"))))
+                .andExpect(status().isCreated());
+
+        // the author answers back and the helper is notified
+        mockMvc.perform(auth(post("/api/v1/membuddy/messages/" + id + "/replies"), alex)
+                        .content(json(Map.of("content", "Thank you"))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.responder.id").value(alex.id()));
+        mockMvc.perform(auth(get("/api/v1/notifications"), sam))
+                .andExpect(jsonPath("$.content[*].type", hasItem("MEMBUDDY_REPLY")));
+        mockMvc.perform(auth(get("/api/v1/membuddy/messages/mine"), alex))
+                .andExpect(jsonPath("$.messages[0].replyCount").value(3))
+                .andExpect(jsonPath("$.messages[0].canEdit").value(false));
+
+        // sam finds it under his conversations, kim still among the open requests
+        mockMvc.perform(auth(get("/api/v1/membuddy/requests"), sam))
+                .andExpect(jsonPath("$[*].id", not(hasItem((int) id))));
+        mockMvc.perform(auth(get("/api/v1/membuddy/conversations"), sam))
+                .andExpect(jsonPath("$[*].id", hasItem((int) id)));
+        mockMvc.perform(auth(get("/api/v1/membuddy/requests"), kim))
+                .andExpect(jsonPath("$[*].id", hasItem((int) id)));
+
+        // done: hidden from new helpers, history kept for the people who talked
+        mockMvc.perform(auth(post("/api/v1/membuddy/messages/" + id + "/done"), alex))
+                .andExpect(jsonPath("$.status").value("DONE"))
+                .andExpect(jsonPath("$.canReply").value(false));
+        mockMvc.perform(auth(get("/api/v1/membuddy/requests"), kim))
+                .andExpect(jsonPath("$[*].id", not(hasItem((int) id))));
+        mockMvc.perform(auth(get("/api/v1/membuddy/messages/" + id), kim)).andExpect(status().isNotFound());
+        mockMvc.perform(auth(get("/api/v1/membuddy/messages/" + id), sam))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.replies.length()").value(3));
+        mockMvc.perform(auth(get("/api/v1/membuddy/conversations"), sam))
+                .andExpect(jsonPath("$[?(@.id == " + id + ")].status").value("DONE"));
+        mockMvc.perform(auth(post("/api/v1/membuddy/messages/" + id + "/replies"), alex)
+                        .content(json(Map.of("content", "One more thing"))))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     void messagesArePrivate() throws Exception {
         Registered alex = TestUsers.register(mockMvc, objectMapper, "CAREGIVER");
         Registered other = TestUsers.register(mockMvc, objectMapper, "CAREGIVER");
