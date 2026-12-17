@@ -29,6 +29,7 @@ export const endpoints = {
     mine: "/api/v1/membuddy/messages/mine",
     message: (id: number) => `/api/v1/membuddy/messages/${id}`,
     requests: "/api/v1/membuddy/requests",
+    conversations: "/api/v1/membuddy/conversations",
   },
   notifications: {
     list: "/api/v1/notifications",
