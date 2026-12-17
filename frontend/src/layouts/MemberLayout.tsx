@@ -12,20 +12,36 @@ import { config } from "../config/env";
 import { hasAccessToken, subscribeToSession } from "../services/api";
 import { useApiData } from "../hooks/useApiData";
 import { getUnreadCount } from "../services/membuddy";
+import { useAuth } from "../auth/AuthContext";
+import type { Role } from "../types/api";
 
 const live = config.mode === "api";
-const sidebar = [
-  ["Community Forum", "/forum"],
-  ["Resource directory", "/resources"],
-  ["Knowledge base", "/knowledge"],
-  ["Volunteer Dashboard", "/dashboard"],
-  ["Create Events", "/events/create"],
-  ["Fundraising Hub", "/fundraising"],
-  ["Fundraising Approvals", live ? "/fundraising/approvals" : ""],
-  // api mode: helpers answer messages on /membuddy/requests; notifications have their own page
-  ["MemBuddy Request", live ? "/membuddy/requests" : "/membuddy"],
-  ["MemBuddy Notification", live ? "/notifications" : ""],
+/** [label, path, roles that see it (empty = everyone)]. Roles only apply in api mode. */
+const sidebarItems: [string, string, Role[]][] = [
+  ["Community Forum", "/forum", []],
+  ["Resource directory", "/resources", []],
+  ["Knowledge base", "/knowledge", []],
+  ["Volunteer Dashboard", "/dashboard", ["VOLUNTEER"]],
+  ["Create Events", "/events/create", []],
+  ["Fundraising Hub", "/fundraising", []],
+  ["Fundraising Approvals", live ? "/fundraising/approvals" : "", ["ADMIN"]],
+  // MemBuddy Request: caregivers and patients ask for help or someone to talk to (/membuddy).
+  // MemBuddy Notification: volunteers and specialists see those requests and reply
+  // (/membuddy/requests); caregivers and patients see updates on their requests (/notifications).
+  ["MemBuddy Request", "/membuddy", ["CAREGIVER", "PATIENT"]],
+  ["MemBuddy Notification", live ? "/notifications" : "", ["CAREGIVER", "PATIENT", "VOLUNTEER", "SPECIALIST"]],
 ];
+const helperRoles: Role[] = ["VOLUNTEER", "SPECIALIST"];
+/** The sidebar links for a role; demo mode keeps the original list. */
+function sidebarFor(role: Role | undefined) {
+  return sidebarItems
+    .filter(([, , roles]) => !live || !roles.length || (!!role && roles.includes(role)))
+    .map(([label, path]) => {
+      const helper = !!role && helperRoles.includes(role);
+      const target = live && helper && label === "MemBuddy Notification" ? "/membuddy/requests" : path;
+      return [label, target] as const;
+    });
+}
 
 const previewEntries = ["/dashboard", "/events/create", "/membuddy"];
 const accountPages = ["/login", "/register", "/forgot-password", "/reset-password"];
@@ -67,6 +83,7 @@ function MemberSidebar() {
   const [unavailable, setUnavailable] = useState("");
   const signedIn = useSyncExternalStore(subscribeToSession, hasAccessToken);
   const { pathname } = useLocation();
+  const { user } = useAuth();
   // Unread notifications, refreshed on each page change (api mode, signed in).
   const unread = useApiData(live && signedIn ? getUnreadCount : null, [pathname, signedIn]);
   const item =
@@ -95,7 +112,7 @@ function MemberSidebar() {
           " mt-3 gap-2.5 sm:grid-cols-2 lg:grid lg:grid-cols-1 lg:mt-0"
         }
       >
-        {sidebar.map(([label, path]) =>
+        {sidebarFor(user?.role).map(([label, path]) =>
           path ? (
             <NavLink
               key={label}

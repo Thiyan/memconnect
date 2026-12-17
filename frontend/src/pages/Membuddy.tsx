@@ -232,9 +232,9 @@ export function MembuddyRequests() {
 
   return (
     <CompactLayout
-      title="MemBuddy Requests"
-      subtitle="Messages waiting for a reply"
-      description="Members share what's on their mind. A kind, calm reply makes a difference."
+      title="MemBuddy Notifications"
+      subtitle="People who need help or someone to talk to"
+      description="Caregivers and patients reach out here. A kind, calm reply makes a difference."
       icon={MessageSquare}
     >
       {!helper ? (
