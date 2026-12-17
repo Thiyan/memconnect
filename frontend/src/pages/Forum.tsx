@@ -1,6 +1,6 @@
 import { ValidatedForm } from "../components/Forms";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Header } from "../layouts/Layouts";
 import {
   Dialog,
@@ -337,6 +337,23 @@ export default function Forum() {
           onSearch={setQuery}
         />
         <div className="mt-4 grid md:grid-cols-[3fr_1fr] gap-7">
+          {live && !user ? (
+            // Signed out: posting needs an account, so show a sign-in prompt instead of the form.
+            <div className="bg-white rounded-2xl p-5 space-y-3 min-w-0">
+              <h2 className="text-xl">Start a Discussion or Question</h2>
+              <p className="text-sm text-muted">
+                Sign in to start a discussion or reply to others.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link className="btn bg-navy sm:w-64 py-2" to="/login">
+                  Sign in
+                </Link>
+                <Link className="btn-outline sm:w-48 py-2" to="/register">
+                  Create an account
+                </Link>
+              </div>
+            </div>
+          ) : (
           <ValidatedForm
             onValid={live ? undefined : addPost}
             onSubmit={live ? addLivePost : undefined}
@@ -392,6 +409,7 @@ export default function Forum() {
               </button>
             </div>
           </ValidatedForm>
+          )}
           <aside className="bg-white rounded-2xl p-7">
             <h2 className="text-xl">Forum Categories</h2>
             <p className="text-sm text-muted mt-1">
