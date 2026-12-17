@@ -1,0 +1,41 @@
+# Exported from Render on 2026-12-17T12:56:32Z
+version: "1"
+projects:
+- name: memconnect
+  environments:
+  - name: Production
+    services:
+    - type: web
+      name: memconnect
+      runtime: docker
+      repo: https://github.com/Thiyan/memconnect
+      plan: free
+      envVars:
+      - key: CORS_ORIGINS
+        sync: false
+      - key: VITE_APP_MODE
+        sync: false
+      - key: VITE_API_BASE_URL
+        sync: false
+      - key: JAVA_TOOL_OPTIONS
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_URL
+        sync: false
+      region: frankfurt
+      healthCheckPath: /api/v1/health
+      dockerContext: .
+      dockerfilePath: ./Dockerfile
+      autoDeployTrigger: commit
+      rootDir: backend/
