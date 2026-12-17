@@ -197,19 +197,20 @@ Only verified hours count as "Verified Hours". `badgesEarned` on the dashboard i
 
 ## MemBuddy
 
-People share what is on their mind; volunteers, specialists and admins reply. Messages are private: only the author and helpers can read them, and helpers see the author's first name only.
+Caregivers and patients share what is on their mind; volunteers, specialists and admins reply, and both sides keep talking in one conversation until the author marks it done. Open conversations are visible to all helpers; done ones only to the author and the helpers who took part. Helpers see the author's first name only.
 
 | Endpoint | Who | Purpose |
 | --- | --- | --- |
 | `GET /api/v1/membuddy/quick-messages` | token | Quick-message buttons |
-| `POST /api/v1/membuddy/messages` | token | Send (`content`); all volunteers get a notification. Returns the message and the crisis numbers |
+| `POST /api/v1/membuddy/messages` | token | Send (`content`); all volunteers and specialists get a notification. Returns the message and the crisis numbers |
 | `GET /api/v1/membuddy/messages/mine` | token | "Your messages" with replies and `crisisContacts` |
-| `GET /api/v1/membuddy/messages/{id}` | author or helper | One message with replies |
-| `PUT /api/v1/membuddy/messages/{id}` | author | Edit (only while open and before any reply) |
+| `GET /api/v1/membuddy/messages/{id}` | author or helper | One conversation; once done, only the author and helpers who took part |
+| `PUT /api/v1/membuddy/messages/{id}` | author | Edit (only while open and before a helper replies) |
 | `DELETE /api/v1/membuddy/messages/{id}` | author | Delete |
 | `POST /api/v1/membuddy/messages/{id}/done` / `reopen` | author | "Mark done" / reopen |
-| `GET /api/v1/membuddy/requests` | volunteer, specialist, admin | Open messages, unanswered first |
-| `POST /api/v1/membuddy/messages/{id}/replies` | volunteer, specialist, admin | Reply; the author is notified |
+| `GET /api/v1/membuddy/requests` | volunteer, specialist, admin | Open messages you haven't joined yet, unanswered first |
+| `GET /api/v1/membuddy/conversations` | volunteer, specialist, admin | Conversations you took part in, open or done |
+| `POST /api/v1/membuddy/messages/{id}/replies` | author, volunteer, specialist, admin | Reply while open; a helper's reply notifies the author, the author's reply notifies the helpers in the conversation |
 
 `crisisContacts` comes from the emergency numbers in the Resource Directory (144, 133, 142), so the screen can always show where to get urgent help.
 

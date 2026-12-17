@@ -306,9 +306,18 @@ export function Register() {
           </div>
         </fieldset>
         <div className="space-y-3 pt-2 text-sm">
-          <Consent name="terms">I agree to the Terms and Conditions</Consent>
+          <Consent name="terms">
+            I agree to the{" "}
+            <Link className="underline" to="/terms" target="_blank" rel="noreferrer">
+              Terms and Conditions
+            </Link>
+          </Consent>
           <Consent name="privacy">
-            I have read the Privacy Policy and consent to data processing
+            I have read the{" "}
+            <Link className="underline" to="/privacy" target="_blank" rel="noreferrer">
+              Privacy Policy
+            </Link>{" "}
+            and consent to data processing
           </Consent>
         </div>
         <div className="pt-8 text-center">

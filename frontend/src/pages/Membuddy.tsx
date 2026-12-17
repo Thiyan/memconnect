@@ -11,6 +11,7 @@ import { errorMessage } from "../services/api";
 import {
   deleteMessage,
   editMessage,
+  getMyConversations,
   getMyMessages,
   getNotifications,
   getOpenRequests,
@@ -175,12 +176,15 @@ export function LiveMembuddy() {
               <p className={`rounded-lg bg-page p-4 mt-2 text-sm ${done ? "line-through" : ""}`}>
                 {m.content}
               </p>
-              {m.replies.map((r) => (
-                <p key={r.id} className="rounded-lg bg-mist p-3 mt-2 text-sm">
-                  <strong>{r.responder.firstName}: </strong>
-                  {r.content}
-                </p>
-              ))}
+              <Thread message={m} myId={user.id} />
+              {m.canReply && (
+                <ReplyBox
+                  messageId={m.id}
+                  label="Reply in this conversation"
+                  placeholder={m.replies.length ? "Write a reply..." : "Add more details..."}
+                  onReplied={reload}
+                />
+              )}
               <div className="flex gap-2 justify-end mt-3">
                 {m.canEdit && (
                   <button
@@ -226,15 +230,17 @@ export function MembuddyRequests() {
   const [reloadKey, setReloadKey] = useState(0);
   const helper = hasRole("VOLUNTEER", "SPECIALIST", "ADMIN");
   const requests = useApiData(user && helper ? getOpenRequests : null, [reloadKey, user?.id]);
+  const conversations = useApiData(user && helper ? getMyConversations : null, [reloadKey, user?.id]);
+  const reload = () => setReloadKey((k) => k + 1);
 
   if (loading) return <main className="p-12 text-muted">Loading…</main>;
   if (!user) return <Navigate to="/login" replace />;
 
   return (
     <CompactLayout
-      title="MemBuddy Requests"
-      subtitle="Messages waiting for a reply"
-      description="Members share what's on their mind. A kind, calm reply makes a difference."
+      title="MemBuddy Notifications"
+      subtitle="People who need help or someone to talk to"
+      description="Caregivers and patients reach out here. A kind, calm reply makes a difference."
       icon={MessageSquare}
     >
       {!helper ? (
@@ -246,6 +252,7 @@ export function MembuddyRequests() {
         </div>
       ) : (
         <>
+          <h2 className="text-xl mb-2">Open requests</h2>
           {requests.loading && !requests.data && <p className="text-muted">Loading messages…</p>}
           {requests.error && <p className="text-danger">{requests.error}</p>}
           {requests.data && !requests.data.length && (
@@ -253,7 +260,19 @@ export function MembuddyRequests() {
           )}
           <div className="space-y-3">
             {(requests.data ?? []).map((m) => (
-              <RequestCard key={m.id} message={m} onReplied={() => setReloadKey((k) => k + 1)} />
+              <RequestCard key={m.id} message={m} myId={user.id} onReplied={reload} />
+            ))}
+          </div>
+          <h2 className="text-xl mt-6 mb-2">Your conversations</h2>
+          {conversations.error && <p className="text-danger">{conversations.error}</p>}
+          {conversations.data && !conversations.data.length && (
+            <div className="card p-6 text-muted">
+              Conversations you reply to stay here, also after they are marked done.
+            </div>
+          )}
+          <div className="space-y-3">
+            {(conversations.data ?? []).map((m) => (
+              <RequestCard key={m.id} message={m} myId={user.id} onReplied={reload} />
             ))}
           </div>
         </>
@@ -262,10 +281,16 @@ export function MembuddyRequests() {
   );
 }
 
-function RequestCard({ message: m, onReplied }: { message: MembuddyMessage; onReplied: () => void }) {
-  const [reply, setReply] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+function RequestCard({
+  message: m,
+  myId,
+  onReplied,
+}: {
+  message: MembuddyMessage;
+  myId: number;
+  onReplied: () => void;
+}) {
+  const done = m.status === "DONE";
   return (
     <article className="card p-6">
       <div className="flex items-center justify-between gap-2">
@@ -274,6 +299,11 @@ function RequestCard({ message: m, onReplied }: { message: MembuddyMessage; onRe
             {m.author.initial}
           </span>
           {m.author.firstName}
+          {done && (
+            <span className="rounded-full bg-page px-2 py-0.5 text-xs text-muted">
+              <Check size={12} className="inline" /> Done
+            </span>
+          )}
         </span>
         <span className="flex gap-2 items-center text-sm text-muted">
           <Clock size={15} />
@@ -281,45 +311,87 @@ function RequestCard({ message: m, onReplied }: { message: MembuddyMessage; onRe
         </span>
       </div>
       <p className="rounded-lg bg-page p-4 mt-3 text-sm">{m.content}</p>
-      {m.replies.map((r) => (
-        <p key={r.id} className="rounded-lg bg-mist p-3 mt-2 text-sm">
-          <strong>{r.responder.firstName}: </strong>
-          {r.content}
-        </p>
-      ))}
+      <Thread message={m} myId={myId} />
       {m.canReply && (
-        <form
-          className="flex gap-3 items-center mt-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!reply.trim() || busy) return;
-            setBusy(true);
-            setError("");
-            replyToMessage(m.id, reply.trim())
-              .then(() => {
-                setReply("");
-                onReplied();
-              })
-              .catch((err) => setError(errorMessage(err)))
-              .finally(() => setBusy(false));
-          }}
-        >
-          <textarea
-            className="field field-soft flex-1 min-h-14"
-            aria-label={`Reply to ${m.author.firstName}`}
-            placeholder="Write a kind reply..."
-            value={reply}
-            onChange={(e) => setReply(e.target.value)}
-            maxLength={2000}
-            required
-          />
-          <button className="btn bg-navy" disabled={busy}>
-            <Send size={17} /> Reply
-          </button>
-        </form>
+        <ReplyBox
+          messageId={m.id}
+          label={`Reply to ${m.author.firstName}`}
+          placeholder="Write a kind reply..."
+          onReplied={onReplied}
+        />
       )}
-      {error && <p className="text-sm text-danger mt-2">{error}</p>}
     </article>
+  );
+}
+
+/** The replies of a conversation; the viewer's own ones are labelled "You". */
+function Thread({ message: m, myId }: { message: MembuddyMessage; myId: number }) {
+  return (
+    <>
+      {m.replies.map((r) => {
+        const mine = r.responder.id === myId;
+        const byAuthor = r.responder.id === m.author.id;
+        return (
+          <p
+            key={r.id}
+            className={`rounded-lg p-3 mt-2 text-sm ${byAuthor ? "bg-page" : "bg-mist"}`}
+          >
+            <strong>{mine ? "You" : r.responder.firstName}: </strong>
+            {r.content}
+          </p>
+        );
+      })}
+    </>
+  );
+}
+
+function ReplyBox({
+  messageId,
+  label,
+  placeholder,
+  onReplied,
+}: {
+  messageId: number;
+  label: string;
+  placeholder: string;
+  onReplied: () => void;
+}) {
+  const [reply, setReply] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <>
+      <form
+        className="flex gap-3 items-center mt-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!reply.trim() || busy) return;
+          setBusy(true);
+          setError("");
+          replyToMessage(messageId, reply.trim())
+            .then(() => {
+              setReply("");
+              onReplied();
+            })
+            .catch((err) => setError(errorMessage(err)))
+            .finally(() => setBusy(false));
+        }}
+      >
+        <textarea
+          className="field field-soft flex-1 min-h-14"
+          aria-label={label}
+          placeholder={placeholder}
+          value={reply}
+          onChange={(e) => setReply(e.target.value)}
+          maxLength={2000}
+          required
+        />
+        <button className="btn bg-navy" disabled={busy}>
+          <Send size={17} /> Reply
+        </button>
+      </form>
+      {error && <p className="text-sm text-danger mt-2">{error}</p>}
+    </>
   );
 }
 

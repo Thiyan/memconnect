@@ -5,6 +5,8 @@ import java.util.Optional;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import at.jku.memconnect.membuddy.model.MembuddyMessage;
@@ -21,4 +23,11 @@ public interface MembuddyMessageRepository extends JpaRepository<MembuddyMessage
     /** Open messages, oldest first (the service puts unanswered ones on top). */
     @EntityGraph(attributePaths = {"user"})
     List<MembuddyMessage> findByStatusOrderByCreatedAtAsc(MessageStatus status, Pageable pageable);
+
+    /** Messages (any status) that a helper has replied to, newest first. */
+    @EntityGraph(attributePaths = {"user"})
+    @Query("select m from MembuddyMessage m where m.id in "
+            + "(select r.message.id from MembuddyReply r where r.responder.id = :helperId) "
+            + "order by m.createdAt desc")
+    List<MembuddyMessage> findEngagedBy(@Param("helperId") Long helperId);
 }

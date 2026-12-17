@@ -1,5 +1,6 @@
 package at.jku.memconnect.membuddy.service;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -36,8 +37,10 @@ import at.jku.memconnect.resource.service.ResourceService;
 import lombok.RequiredArgsConstructor;
 
 /**
- * MemBuddy: people share what is on their mind; volunteers, specialists and admins reply.
- * Messages are private: only the author and helpers can read them; helpers see the first name only.
+ * MemBuddy: caregivers and patients share what is on their mind; volunteers, specialists and admins
+ * reply, and the author and helpers keep talking in one conversation until the author marks it done.
+ * Open conversations are visible to all helpers; done ones only to the author and the helpers who took part.
+ * Helpers see the author's first name only.
  */
 @Service
 @RequiredArgsConstructor
@@ -66,7 +69,9 @@ public class MembuddyService {
         message.setContent(req.content().trim());
         messageRepository.save(message);
 
-        for (User helper : userRepository.findByRole(Role.VOLUNTEER)) {
+        List<User> helpers = new ArrayList<>(userRepository.findByRole(Role.VOLUNTEER));
+        helpers.addAll(userRepository.findByRole(Role.SPECIALIST));
+        for (User helper : helpers) {
             if (!helper.getId().equals(me.getId())) {
                 notificationService.notify(helper, NotificationType.MEMBUDDY_MESSAGE,
                         "New MemBuddy message from " + PersonDto.from(me).firstName(),
@@ -82,11 +87,12 @@ public class MembuddyService {
         return new MyMessagesResponse(messages.size(), messages, crisisContacts());
     }
 
-    /** Edit while open and before anyone has replied. */
+    /** Edit while open and before a helper has replied. */
     @Transactional
     public MessageResponse edit(Long id, MessageRequest req) {
         MembuddyMessage message = findOwn(id);
-        if (message.getStatus() != MessageStatus.OPEN || replyRepository.countByMessageId(id) > 0) {
+        if (message.getStatus() != MessageStatus.OPEN
+                || replyRepository.countByMessageIdAndResponderIdNot(id, currentUser.id()) > 0) {
             throw new ConflictException("Messages can't be edited after a reply or once marked done.");
         }
         message.setContent(req.content().trim());
@@ -107,35 +113,46 @@ public class MembuddyService {
 
     // ---------- helpers (volunteers, specialists, admins) ----------
 
-    /** "MemBuddy Request": open messages, unanswered first, then oldest first. */
+    /** Open messages the helper hasn't joined yet, unanswered first, then oldest first. */
     @Transactional(readOnly = true)
     public List<MessageResponse> openRequests() {
         requireHelper();
+        Long me = currentUser.id();
         List<MembuddyMessage> open = messageRepository.findByStatusOrderByCreatedAtAsc(MessageStatus.OPEN,
                 PageRequest.of(0, MAX_OPEN_REQUESTS));
         return toResponses(open).stream()
+                .filter(m -> !m.author().id().equals(me)
+                        && m.replies().stream().noneMatch(r -> r.responder().id().equals(me)))
                 .sorted(Comparator.comparing((MessageResponse m) -> m.replyCount() > 0)
                         .thenComparing(MessageResponse::createdAt))
                 .toList();
+    }
+
+    /** Conversations the helper has taken part in, open or done, newest first. */
+    @Transactional(readOnly = true)
+    public List<MessageResponse> myConversations() {
+        requireHelper();
+        return toResponses(messageRepository.findEngagedBy(currentUser.id()));
     }
 
     @Transactional(readOnly = true)
     public MessageResponse get(Long id) {
         MembuddyMessage message = messageRepository.findWithUserById(id)
                 .orElseThrow(() -> new NotFoundException("Message", id));
-        if (!isAuthor(message) && !isHelper()) {
+        if (!canView(message)) {
             throw new NotFoundException("Message", id);
         }
         return toResponses(List.of(message)).getFirst();
     }
 
+    /** Author or helper adds to the conversation while it is open. */
     @Transactional
     public ReplyResponse reply(Long id, ReplyRequest req) {
-        requireHelper();
         MembuddyMessage message = messageRepository.findWithUserById(id)
                 .orElseThrow(() -> new NotFoundException("Message", id));
-        if (isAuthor(message)) {
-            throw new ConflictException("You can't reply to your own message.");
+        boolean author = isAuthor(message);
+        if (!author) {
+            requireHelper();
         }
         if (message.getStatus() != MessageStatus.OPEN) {
             throw new ConflictException("This conversation has been marked as done.");
@@ -147,8 +164,19 @@ public class MembuddyService {
         reply.setContent(req.content().trim());
         replyRepository.save(reply);
 
-        notificationService.notify(message.getUser(), NotificationType.MEMBUDDY_REPLY,
-                PersonDto.from(me).firstName() + " replied to your MemBuddy message", "/membuddy");
+        String name = PersonDto.from(me).firstName();
+        if (author) {
+            // the author answered: tell the helpers in this conversation
+            for (User helper : replyRepository.findRespondersOf(id)) {
+                if (!helper.getId().equals(me.getId())) {
+                    notificationService.notify(helper, NotificationType.MEMBUDDY_REPLY,
+                            name + " replied in your MemBuddy conversation", "/membuddy/requests/" + id);
+                }
+            }
+        } else {
+            notificationService.notify(message.getUser(), NotificationType.MEMBUDDY_REPLY,
+                    name + " replied to your MemBuddy message", "/membuddy");
+        }
         return ReplyResponse.from(reply);
     }
 
@@ -162,6 +190,18 @@ public class MembuddyService {
 
     private boolean isAuthor(MembuddyMessage m) {
         return m.getUser().getId().equals(currentUser.id());
+    }
+
+    /** Author always; helpers while open, or afterwards if they took part. */
+    private boolean canView(MembuddyMessage m) {
+        if (isAuthor(m)) {
+            return true;
+        }
+        if (!isHelper()) {
+            return false;
+        }
+        return m.getStatus() == MessageStatus.OPEN
+                || replyRepository.existsByMessageIdAndResponderId(m.getId(), currentUser.id());
     }
 
     private boolean isHelper() {
@@ -192,9 +232,11 @@ public class MembuddyService {
             List<ReplyResponse> list = replies.getOrDefault(m.getId(), List.of());
             boolean author = isAuthor(m);
             boolean open = m.getStatus() == MessageStatus.OPEN;
+            Long authorId = m.getUser().getId();
+            boolean helperReplied = list.stream().anyMatch(r -> !r.responder().id().equals(authorId));
             return new MessageResponse(m.getId(), m.getContent(), m.getStatus(), PersonDto.from(m.getUser()), list,
                     list.size(), m.getCreatedAt(), m.getUpdatedAt(),
-                    author && open && list.isEmpty(), author, author, helper && !author && open);
+                    author && open && !helperReplied, author, author, open && (author || helper));
         }).toList();
     }
 }
