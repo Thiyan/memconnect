@@ -78,12 +78,23 @@ export function MemberLayout({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * NavLink also marks a parent path active ("/fundraising" on "/fundraising/approvals").
+ * Keep the parent highlighted for its own sub-pages (e.g. /fundraising/request), but not
+ * when the sub-page has its own sidebar item.
+ */
+function isOtherItemsPage(path: string, pathname: string, paths: string[]) {
+  return paths.some((p) => p.length > path.length && p.startsWith(path) && pathname.startsWith(p));
+}
+
 function MemberSidebar() {
   const [expanded, setExpanded] = useState(false);
   const [unavailable, setUnavailable] = useState("");
   const signedIn = useSyncExternalStore(subscribeToSession, hasAccessToken);
   const { pathname } = useLocation();
   const { user } = useAuth();
+  const items = sidebarFor(user?.role);
+  const itemPaths = items.map(([, path]) => path).filter(Boolean);
   // Unread notifications, refreshed on each page change (api mode, signed in).
   const unread = useApiData(live && signedIn ? getUnreadCount : null, [pathname, signedIn]);
   const item =
@@ -112,13 +123,13 @@ function MemberSidebar() {
           " mt-3 gap-2.5 sm:grid-cols-2 lg:grid lg:grid-cols-1 lg:mt-0"
         }
       >
-        {sidebarFor(user?.role).map(([label, path]) =>
+        {items.map(([label, path]) =>
           path ? (
             <NavLink
               key={label}
               to={path}
               className={({ isActive }) =>
-                isActive ? item + " bg-mist text-navy" : inactive
+                isActive && !isOtherItemsPage(path, pathname, itemPaths) ? item + " bg-mist text-navy" : inactive
               }
             >
               {label}
